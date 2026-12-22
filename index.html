@@ -96,7 +96,7 @@ async function show(pc,move=true){
 }
 $('f').onsubmit=e=>{e.preventDefault();const s=$('q').value.normalize('NFKC').replace(/\D/g,'');if(s.length!==7){$('msg').textContent='郵便番号を7桁の数字で入力してください。';return}show(s)};
 (async()=>{
-  S=await getJSON('stats','data/stats.json');if(S.pref)$('scope').textContent='・宮城県の試作版';
+  S=await getJSON('stats','data/stats.json?v=2');if(S.pref)$('scope').textContent='・宮城県の試作版';
   const proto=new pmtiles.Protocol();maplibregl.addProtocol('pmtiles',proto.tile);let url='pmtiles://'+new URL('data/jpwi.pmtiles',location.href).href;
   if(E){for(const k of['jpwi','transit','plan']){const bin=Uint8Array.from(atob(E['t_'+k]),c=>c.charCodeAt(0)).buffer;proto.add(new pmtiles.PMTiles({getKey:()=>k,getBytes:async(o,l)=>({data:bin.slice(o,o+l)})}))}url='pmtiles://jpwi'}
   const turl=E?'pmtiles://transit':'pmtiles://'+new URL('data/transit.pmtiles',location.href).href;
