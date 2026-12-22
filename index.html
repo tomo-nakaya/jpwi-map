@@ -19,6 +19,7 @@ button{font:inherit;cursor:pointer}form button{background:var(--accent);color:#f
 #msg{min-height:22px;font-size:13px;color:#8c2f22}
 #card{border-top:1px solid var(--line);padding:14px 0}
 .score{display:flex;align-items:baseline;gap:12px;margin:10px 0 2px}.score b{font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums}
+figure{margin:10px 0 0}figure svg{display:block;width:100%;overflow:visible}figure text{font-size:11px;fill:var(--sub)}figure .here{font-size:12px;font-weight:700;fill:#1457b8}
 .chip{display:inline-block;width:16px;height:16px;border-radius:3px;border:1px solid #0003;align-self:center}
 .note{background:#f3f5f4;border-radius:6px;padding:8px 12px;font-size:13px;margin-top:10px}
 .m{margin-top:14px}.m div:first-child{display:flex;justify-content:space-between;gap:8px}.m strong{font-variant-numeric:tabular-nums}
@@ -56,19 +57,27 @@ const cls=v=>BR.filter(b=>v>=b).length,fmt=p=>p.slice(0,3)+'-'+p.slice(3),sg=v=>
 const getJSON=async(k,u)=>{if(E)return E[k]??null;const r=await fetch(u);if(r.status===404)return null;if(!r.ok)throw Error(r.status);return r.json()};
 const shard={},look=async pc=>{const k=pc.slice(0,3);shard[k]??=(await getJSON('l'+k,`data/lookup/${k}.json`))||{};return shard[k][pc]};
 $('leg').innerHTML='<b>JPWI</b>'+[...LB.keys()].reverse().map(i=>`<div><i style="background:${CO[i]}"></i>${LB[i]}</div>`).join('')+`<div><i style="background:${NA}"></i>値なし</div><div class="ptxt"><i class="pt" style="background:#f4efc4"></i>境界なし（代表点）</div><div id="lb" hidden><i class="pt" style="background:#6a4ce2;width:8px;height:8px;border-radius:50%;margin:0 6px;border-color:#fff"></i>バス停</div>`;
+const PF='北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split(' ');
 const M=[['人口密度',1,'popdensity',v=>v.toLocaleString()+' 人/km²'],['交差点密度',2,'intdensity',v=>v.toFixed(1)+' 箇所/km²'],['施設種類数',3,'dvariety',v=>v+' 種類']];
 const BG=[['pale','淡色地図',18],['std','標準地図',18],['blank','白地図',14],['seamlessphoto','航空写真',18,'jpg'],['','なし']];
 const PL=[[0,'計画区域','#4a4a4a',1.8,[3,2]],[1,'居住誘導区域','#1f7a1f',2],[2,'都市機能誘導区域','#c2187a',2.6]];
-$('pl').insertAdjacentHTML('beforeend',PL.map(([t,n,c,w,d])=>`<label><input type="checkbox" id="pl${t}"> <svg width="22" height="10"><line x1="0" x2="22" y1="5" y2="5" stroke="${c}" stroke-width="${w}"${d?' stroke-dasharray="5 3"':''}/></svg>${n}</label>`).join(''));
+$('pl').insertAdjacentHTML('beforeend',PL.map(([t,n,c,w,d])=>`<label><input type="checkbox" id="pl${t}"> <svg width="22" height="14"><rect x="1" y="1" width="20" height="12" fill="${c}" fill-opacity="${t?.1:.06}" stroke="${c}" stroke-width="${w-.4}"${d?' stroke-dasharray="4 2.5"':''}/></svg>${n}</label>`).join(''));
 $('bg').innerHTML=BG.map(b=>`<option value="${b[0]}">${b[1]}</option>`).join('');
 if(innerWidth<760)$('ctl').open=false;
+function hist(v){
+  const{x0,w,n}=S.hist,W=330,T=22,H=78,x=u=>(u-x0)/(w*n.length)*W,mx=Math.max(...n),k=W/n.length,px=x(v),t=v.toFixed(2).replace('-','−');
+  return`<figure><svg viewBox="0 0 ${W} ${T+H+18}" role="img" aria-label="全国のJPWIの分布。この郵便番号は${t}">`+
+    n.map((c,i)=>{const a=x0+i*w,h=c/mx*H;return`<rect x="${(i*k+.5).toFixed(1)}" y="${(T+H-h).toFixed(1)}" width="${(k-1).toFixed(1)}" height="${h.toFixed(1)}" fill="${CO[cls(a+w/2)]}"><title>${a.toFixed(1)} 〜 ${(a+w).toFixed(1)}：${c.toLocaleString()} 件</title></rect>`}).join('')+
+    `<path d="M0 ${T+H+.5}H${W}" stroke="#879496"/>`+[-1,0,1,2].map(u=>`<text x="${x(u)}" y="${T+H+14}" text-anchor="middle">${u<0?'−'+-u:u}</text>`).join('')+
+    `<path d="M${px} ${T-4}V${T+H}" stroke="#1457b8" stroke-width="2"/><path d="M${px-5} ${T-8}h10l-5 7z" fill="#1457b8"/><text x="${Math.min(W-34,Math.max(34,px))}" y="11" text-anchor="middle" class="here">この地域 ${t}</text></svg><figcaption class="sub">全国の郵便番号の分布（横軸：JPWI、縦軸：件数）</figcaption></figure>`;
+}
 let S,map,ready,marker;
 const color=['case',['has','v'],['step',['get','v'],CO[0],...BR.flatMap((b,i)=>[b,CO[i+1]])],NA];
 function card(pc,d){
-  let h=`<h2>〒${fmt(pc)}</h2><p>${d.a?.[1]?esc(d.a[1])+' '+esc(d.a[2]==='以下に掲載がない場合'?'（町名の掲載がない地域）':d.a[2]):'現行の郵便番号一覧にない番号です'}</p>`;
+  let h=`<h2>〒${fmt(pc)}</h2><p>${d.a?.[1]?esc(PF[d.a[0]-1])+esc(d.a[1])+' '+esc(d.a[2]==='以下に掲載がない場合'?'（町名の掲載がない地域）':d.a[2]):'現行の郵便番号一覧にない番号です'}</p>`;
   if(!d.v)h+='<p class="note">この郵便番号にはJPWIの値がありません。JPWIは2021年7月頃の郵便番号に基づいています。</p>';
   else{const[v]=d.v,top=d.r/S.n*100;
-    h+=`<div class="score"><span class="chip" style="background:${CO[cls(v)]}"></span><b>${v.toFixed(2).replace('-','−')}</b><span>全国 ${d.r.toLocaleString()} 位<br><span class="sub">${S.n.toLocaleString()} 件中、上位 ${top<1?top.toFixed(1):Math.round(top)}%</span></span></div>`;
+    h+=`<div class="score"><span class="chip" style="background:${CO[cls(v)]}"></span><b>${v.toFixed(2).replace('-','−')}</b><span>全国 ${d.r.toLocaleString()} 位<br><span class="sub">${S.n.toLocaleString()} 件中、上位 ${top<1?top.toFixed(1):Math.round(top)}%</span></span></div>`+hist(v);
     h+=M.map(([n,i,k,f])=>{const x=d.v[i],[m,s]=S.z[k],z=(Math.sqrt(x)-m)/s,w=Math.min(Math.abs(z)/3*50,50);
       return`<div class="m"><div><span>${n}</span><strong>${f(x)}</strong></div><div class="bar"><i style="width:${w}%;${z<0?'right':'left'}:50%;background:${z<0?CO[0]:CO[5]}"></i></div><p class="sub">標準化得点 ${sg(z)}（全国の中央値 ${f(k==='popdensity'?Math.round(S.median[k]):S.median[k])}）</p></div>`}).join('');
     h+='<p class="sub" style="margin-top:12px">中央の線が全国平均です。3つの標準化得点の平均がJPWIになります。地図の青い点は計算の基準となった代表点です。</p>';
@@ -98,8 +107,8 @@ $('f').onsubmit=e=>{e.preventDefault();const s=$('q').value.normalize('NFKC').re
     layers:[{id:'bg',type:'background',paint:{'background-color':'#eef1f1'}},...BG.filter(b=>b[0]).map((b,i)=>({id:b[0],type:'raster',source:b[0],minzoom:b[0]==='std'||b[0]==='seamlessphoto'?8:0,layout:{visibility:i?'none':'visible'}})),{id:'hill',type:'raster',source:'hill',paint:{'raster-opacity':.55}},
      {id:'area',type:'fill',source:'j','source-layer':'area',paint:{'fill-color':color,'fill-opacity':.7,'fill-antialias':false}},
      {id:'line',type:'line',source:'j','source-layer':'area',minzoom:10,paint:{'line-color':'#445','line-width':['interpolate',['linear'],['zoom'],10,.2,14,.9],'line-opacity':.55}},
+     ...PL.map(([t,,c])=>({id:'pf'+t,type:'fill',source:'p','source-layer':'plan',filter:['==',['get','t'],t],layout:{visibility:'none'},paint:{'fill-color':c,'fill-opacity':t?.1:.06,'fill-antialias':false}})),
      ...PL.map(([t,,c,w,d])=>({id:'pl'+t,type:'line',source:'p','source-layer':'plan',filter:['==',['get','t'],t],layout:{visibility:'none'},paint:{'line-color':c,'line-width':['interpolate',['linear'],['zoom'],7,w*.5,13,w],...(d?{'line-dasharray':d}:{})}})),
-     ...PL.map(([t,,c])=>({id:'pf'+t,type:'fill',source:'p','source-layer':'plan',filter:['==',['get','t'],t],layout:{visibility:'none'},paint:{'fill-color':c,'fill-opacity':0}})),
      {id:'pt',type:'symbol',source:'j','source-layer':'point',minzoom:8,layout:{'icon-image':['case',['has','v'],['step',['get','v'],'sq0',...BR.flatMap((b,i)=>[b,'sq'+(i+1)])],'sq7'],'icon-size':['interpolate',['linear'],['zoom'],8,.2,13,.5],'icon-allow-overlap':true,'icon-ignore-placement':true}},
      {id:'rail0',type:'line',source:'t','source-layer':'rail',paint:{'line-color':'#fff','line-width':['interpolate',['linear'],['zoom'],6,1,12,4.5]}},
      {id:'rail',type:'line',source:'t','source-layer':'rail',paint:{'line-color':'#2b2b38','line-width':['interpolate',['linear'],['zoom'],6,['case',['==',['get','s'],1],1.4,.5],12,['case',['==',['get','s'],1],3.2,2]]}},

@@ -12,6 +12,7 @@ j['rank'] = j.JPWI.rank(ascending=False, method='min').astype(int)
 stats = {'n': len(j), 'median': {v: float(j[v].median()) for v in V},
          # JPWI = mean of the three z-scores of sqrt(x)
          'z': {v: [float(np.sqrt(j[v]).mean()), float(np.sqrt(j[v]).std(ddof=0))] for v in V[1:]},
+         'hist': {'x0': -1.9, 'w': 0.1, 'n': np.bincount(np.floor((j.JPWI + 1.9) * 10 + 1e-9).astype(int), minlength=45).tolist()},
          'pct': {v: [round(float(q), 4) for q in np.percentile(j[v], range(101))] for v in V}}
 
 cols = ['postal_code', 'pref_code', 'ward_name', 'postal_town', 'confidence_level', 'is_partial', 'geometry']
