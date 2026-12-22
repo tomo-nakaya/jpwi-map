@@ -1,0 +1,24 @@
+# JPWIマップ
+
+全国郵便番号界ウォーカビリティ指標（JPWI、2020年版）を郵便番号ごとに表示するWebマップです。郵便番号を入力するか地図をクリックすると、区域、JPWI、全国順位、3要素の値を確認できます。
+
+サーバー側の処理はなく、`index.html`・`lib/`・`data/` を置くだけで動きます（HTTP Rangeに対応したサーバーが必要です）。
+
+## データの出典とライセンス
+
+| データ | 出典 | ライセンス |
+|---|---|---|
+| JPWI | 谷本涼・埴淵知哉・中谷友樹（2023）全国郵便番号界ウォーカビリティ指標の整備と有用性の検討. 季刊地理学 75: 16–26. [doi:10.51022/data.tga.22597090.v2](https://doi.org/10.51022/data.tga.22597090.v2) | CC BY-NC 4.0（非商用） |
+| 郵便番号の境界 | [jp-postal-polygons](https://postal-data.kuretan-lab.com/) v2026.12.3（Kuretan、非公式・推定データ）を簡略化 | CC BY 4.0 |
+| 鉄道・駅（2024年）、バス停（2022年） | 国土交通省 [国土数値情報](https://nlftp.mlit.go.jp/ksj/) を加工 | CC BY 4.0 |
+| 背景地図 | 国土地理院 [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html) | 閲覧時に読み込み（出典明示） |
+
+`data/` はJPWIの値を含むため、非商用の目的に限り利用できます。`lib/` のMapLibre GL JSとPMTilesは、それぞれのライセンスに従います。
+
+## 注意
+
+境界はJPWIの計算に使われた2021年頃の郵便番号界とは別のデータです。JPWIの113,156件のうち4,374件は境界がなく、代表点で示しています。
+
+## データの作り直し
+
+`src/build_data.py`、`src/build_transit.py` の順に実行します。必要なPythonパッケージは pandas、pyarrow、shapely、tippecanoe です。入力の置き方は各ファイルの冒頭を参照してください。

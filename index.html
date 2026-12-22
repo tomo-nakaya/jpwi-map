@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JPWIマップ</title><link rel="icon" href="data:,">
+<!--LIB-->
+<link rel="stylesheet" href="lib/maplibre-gl.css"><script src="lib/maplibre-gl.js"></script><script src="lib/pmtiles.js"></script>
+<!--/LIB-->
+<style>
+:root{--ink:#1b2426;--sub:#5a686b;--line:#d9dfdf;--bg:#fff;--accent:#0f5c6e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.6 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo,sans-serif;color:var(--ink);height:100dvh;display:grid;grid-template-columns:370px 1fr;background:var(--bg)}
+#side{overflow-y:auto;padding:18px 20px;border-right:1px solid var(--line)}
+#map{position:relative;height:100%}
+h1{font-size:21px;line-height:1.3;margin:0}h2{font-size:18px;line-height:1.4;margin:0}
+p{margin:0}.sub{color:var(--sub);font-size:13px}
+form{display:flex;gap:8px;margin:14px 0 4px}
+#q{flex:1;font:inherit;font-size:18px;padding:8px 12px;border:1px solid #879496;border-radius:6px;letter-spacing:.04em}
+button{font:inherit;cursor:pointer}form button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:0 18px;min-height:44px}
+:focus-visible{outline:3px solid #e2a13b;outline-offset:1px}
+#msg{min-height:22px;font-size:13px;color:#8c2f22}
+#card{border-top:1px solid var(--line);padding:14px 0}
+.score{display:flex;align-items:baseline;gap:12px;margin:10px 0 2px}.score b{font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;width:16px;height:16px;border-radius:3px;border:1px solid #0003;align-self:center}
+.note{background:#f3f5f4;border-radius:6px;padding:8px 12px;font-size:13px;margin-top:10px}
+.m{margin-top:14px}.m div:first-child{display:flex;justify-content:space-between;gap:8px}.m strong{font-variant-numeric:tabular-nums}
+.bar{position:relative;height:12px;background:#eef1f0;border-radius:3px;margin:3px 0}
+.bar i{position:absolute;top:0;bottom:0;border-radius:3px}.bar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink)}
+details{border-top:1px solid var(--line);padding:10px 0;font-size:13px}summary{cursor:pointer;font-size:14px}details p{margin:8px 0}a{color:var(--accent)}
+.box{position:absolute;z-index:2;background:#fffffff2;border-radius:8px;box-shadow:0 1px 5px #0004;padding:10px 12px;font-size:13px}
+#ctl{top:10px;left:10px}#ctl label{display:flex;gap:8px;align-items:center;min-height:26px}#ctl input[type=range]{width:110px}
+#leg{bottom:32px;left:10px}#leg div:not([hidden]){display:flex;gap:8px;align-items:center;line-height:1.55}#leg i{width:20px;height:14px;border:1px solid #0002}
+#leg .pt{width:11px;height:11px;border-radius:50%;margin:0 4px;border:1px solid #333}
+.maplibregl-popup-content{font:13px/1.5 inherit;padding:6px 10px;pointer-events:none}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:52dvh 1fr}#map{order:0}#side{order:1;border:0;border-top:1px solid var(--line);padding:12px 16px}#leg{bottom:10px;padding:6px 8px;font-size:11px}#leg div{line-height:1.35}#ctl{padding:4px 10px}.ptxt{display:none}}
+</style></head><body>
+<aside id="side">
+<h1>JPWIマップ</h1><p class="sub">郵便番号界ウォーカビリティ指標（2020年版）<span id="scope"></span></p>
+<form id="f"><input id="q" inputmode="numeric" autocomplete="postal-code" placeholder="980-0811" aria-label="郵便番号（7桁）"><button>表示</button></form>
+<p id="msg" role="status"></p><section id="card" aria-live="polite"></section>
+<details><summary>指標の読み方</summary><p>JPWIは、代表点から道路網で1,000m以内の人口密度・交差点密度・施設種類数を、それぞれ平方根変換して標準化し、平均した値です。0が全国の郵便番号の平均で、大きいほど徒歩で生活しやすい環境を示します。</p><p>代表点は、原則として区域内で人口が最大の250mメッシュの中心です。</p></details>
+<details><summary>データと注意事項</summary>
+<p>指標：谷本涼・埴淵知哉・中谷友樹（2023）「全国郵便番号界ウォーカビリティ指標の整備と有用性の検討」季刊地理学 75: 16–26、<a href="https://doi.org/10.51022/data.tga.22597090.v2" target="_blank" rel="noopener">全国郵便番号界ウォーカビリティ指標（JPWI）</a>、CC BY-NC 4.0（非商用利用に限る）。</p>
+<p>境界：jp-postal-polygons（Kuretan, CC BY 4.0, <a href="https://postal-data.kuretan-lab.com/" target="_blank" rel="noopener">postal-data.kuretan-lab.com</a>｜非公式・推定データ）をタイル化のため簡略化して使用。</p>
+<p>交通：国土交通省「国土数値情報（鉄道データ、2024年）（バス停留所データ、2022年）」を加工して作成、CC BY 4.0（<a href="https://nlftp.mlit.go.jp/ksj/" target="_blank" rel="noopener">国土数値情報ダウンロードサイト</a>）。</p>
+<p>背景：国土地理院「地理院タイル（淡色地図、陰影起伏図）」。Shoreline data is derived from: United States. National Imagery and Mapping Agency. "Vector Map Level 0 (VMAP0)." Bethesda, MD: Denver, CO: The Agency; USGS Information Services, 1997.</p>
+<p>この地図の境界は、JPWIの計算に使われた2021年頃の郵便番号界とは別のデータです。形が異なる場合や、境界のない郵便番号があります。境界がないものは代表点を丸で示します。</p></details>
+</aside>
+<main id="map"><div id="ctl" class="box"><label><input type="checkbox" id="hs"> 陰影起伏</label><label><input type="checkbox" id="rl" checked> 鉄道・駅</label><label><input type="checkbox" id="bs"> バス停<span class="sub" id="bz" hidden>（拡大すると表示）</span></label><label>塗りの濃さ <input type="range" id="op" min="0" max="100" value="70"></label></div><div id="leg" class="box"></div></main>
+<!--DATA-->
+<script>
+{
+const BR=[-1.5,-1,-.5,.5,1,1.5],CO=['#3f7f93','#7db0b5','#bfd8cf','#f4efc4','#f3c884','#dd8a55','#a94442'],NA='#c9cccc';
+const LB=['−1.5未満','−1.5 〜 −1.0','−1.0 〜 −0.5','−0.5 〜 0.5','0.5 〜 1.0','1.0 〜 1.5','1.5以上'];
+const $=i=>document.getElementById(i),E=window.EMBED,esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const cls=v=>BR.filter(b=>v>=b).length,fmt=p=>p.slice(0,3)+'-'+p.slice(3),sg=v=>(v<0?'−':'+')+Math.abs(v).toFixed(2);
+const getJSON=async(k,u)=>{if(E)return E[k]??null;const r=await fetch(u);if(r.status===404)return null;if(!r.ok)throw Error(r.status);return r.json()};
+const shard={},look=async pc=>{const k=pc.slice(0,3);shard[k]??=(await getJSON('l'+k,`data/lookup/${k}.json`))||{};return shard[k][pc]};
+$('leg').innerHTML='<b>JPWI</b>'+[...LB.keys()].reverse().map(i=>`<div><i style="background:${CO[i]}"></i>${LB[i]}</div>`).join('')+`<div><i style="background:${NA}"></i>値なし</div><div class="ptxt"><i class="pt" style="background:#f4efc4"></i>境界なし（代表点）</div><div id="lb" hidden><i class="pt" style="background:#6a4ce2;width:8px;height:8px;margin:0 6px;border-color:#fff"></i>バス停</div>`;
+const M=[['人口密度',1,'popdensity',v=>v.toLocaleString()+' 人/km²'],['交差点密度',2,'intdensity',v=>v.toFixed(1)+' 箇所/km²'],['施設種類数',3,'dvariety',v=>v+' 種類']];
+let S,map,ready,marker;
+const color=['case',['has','v'],['step',['get','v'],CO[0],...BR.flatMap((b,i)=>[b,CO[i+1]])],NA];
+function card(pc,d){
+  let h=`<h2>〒${fmt(pc)}</h2><p>${d.a?.[1]?esc(d.a[1])+' '+esc(d.a[2]==='以下に掲載がない場合'?'（町名の掲載がない地域）':d.a[2]):'現行の郵便番号一覧にない番号です'}</p>`;
+  if(!d.v)h+='<p class="note">この郵便番号にはJPWIの値がありません。JPWIは2021年7月頃の郵便番号に基づいています。</p>';
+  else{const[v]=d.v,top=d.r/S.n*100;
+    h+=`<div class="score"><span class="chip" style="background:${CO[cls(v)]}"></span><b>${v.toFixed(2).replace('-','−')}</b><span>全国 ${d.r.toLocaleString()} 位<br><span class="sub">${S.n.toLocaleString()} 件中、上位 ${top<1?top.toFixed(1):Math.round(top)}%</span></span></div>`;
+    h+=M.map(([n,i,k,f])=>{const x=d.v[i],[m,s]=S.z[k],z=(Math.sqrt(x)-m)/s,w=Math.min(Math.abs(z)/3*50,50);
+      return`<div class="m"><div><span>${n}</span><strong>${f(x)}</strong></div><div class="bar"><i style="width:${w}%;${z<0?'right':'left'}:50%;background:${z<0?CO[0]:CO[5]}"></i></div><p class="sub">標準化得点 ${sg(z)}（全国の中央値 ${f(k==='popdensity'?Math.round(S.median[k]):S.median[k])}）</p></div>`}).join('');
+    h+='<p class="sub" style="margin-top:12px">中央の線が全国平均です。3つの標準化得点の平均がJPWIになります。地図の青い点は計算の基準となった代表点です。</p>';
+    if(d.k==='n')h+='<p class="note">境界データがないため、代表点の位置を表示しています。</p>';}
+  if(d.k==='e')h+='<p class="note">この区域の境界は推定を含みます。目安としてご覧ください。</p>';
+  $('card').innerHTML=h;
+}
+async function show(pc,move=true){
+  $('msg').textContent='';let d;
+  try{d=await look(pc)}catch{$('msg').textContent='データを読み込めませんでした。通信状態を確認してください。';return}
+  if(!d||d.k==='s'){$('msg').textContent=d?`〒${fmt(pc)} は大口事業所の個別番号のため、区域とJPWIがありません。`:`〒${fmt(pc)} は${S.pref?'試作版の収録範囲（宮城県）に':''}見つかりませんでした。`;return}
+  $('q').value=fmt(pc);card(pc,d);await ready;
+  for(const l of['sel','sel0'])map.setFilter(l,['==',['get','pc'],pc]);
+  marker?.remove();marker=null;if(d.p)marker=new maplibregl.Marker({color:'#1457b8',scale:.7}).setLngLat(d.p).addTo(map);
+  if(move){if(d.b){const b=[...d.b];map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:Math.min(90,map.getContainer().clientHeight/5),maxZoom:15,duration:900})}else map.flyTo({center:d.p,zoom:14,duration:900})}
+}
+$('f').onsubmit=e=>{e.preventDefault();const s=$('q').value.normalize('NFKC').replace(/\D/g,'');if(s.length!==7){$('msg').textContent='郵便番号を7桁の数字で入力してください。';return}show(s)};
+(async()=>{
+  S=await getJSON('stats','data/stats.json');if(S.pref)$('scope').textContent='・宮城県の試作版';
+  const proto=new pmtiles.Protocol();maplibregl.addProtocol('pmtiles',proto.tile);let url='pmtiles://'+new URL('data/jpwi.pmtiles',location.href).href;
+  if(E){for(const k of['jpwi','transit']){const bin=Uint8Array.from(atob(E['t_'+k]),c=>c.charCodeAt(0)).buffer;proto.add(new pmtiles.PMTiles({getKey:()=>k,getBytes:async(o,l)=>({data:bin.slice(o,o+l)})}))}url='pmtiles://jpwi'}
+  const turl=E?'pmtiles://transit':'pmtiles://'+new URL('data/transit.pmtiles',location.href).href;
+  const gsi='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>',G=n=>({type:'raster',tileSize:256,attribution:gsi,tiles:[`https://cyberjapandata.gsi.go.jp/xyz/${n}/{z}/{x}/{y}.png`]});
+  map=new maplibregl.Map({container:'map',bounds:S.pref?[[S.bounds[0],S.bounds[1]],[S.bounds[2],S.bounds[3]]]:[[128.5,30.8],[146,45.6]],minZoom:4,maxZoom:17,dragRotate:false,pitchWithRotate:false,attributionControl:{compact:innerWidth<760,customAttribution:'JPWI（谷本・埴淵・中谷 2023）｜境界：jp-postal-polygons（推定）'},
+    style:{version:8,sources:{pale:{...G('pale'),minzoom:4,maxzoom:18},hill:{...G('hillshademap'),minzoom:4,maxzoom:16},j:{type:'vector',url},t:{type:'vector',url:turl}},
+    layers:[{id:'bg',type:'background',paint:{'background-color':'#eef1f1'}},{id:'pale',type:'raster',source:'pale'},{id:'hill',type:'raster',source:'hill',layout:{visibility:'none'},paint:{'raster-opacity':.55}},
+     {id:'area',type:'fill',source:'j','source-layer':'area',paint:{'fill-color':color,'fill-opacity':.7,'fill-antialias':false}},
+     {id:'line',type:'line',source:'j','source-layer':'area',minzoom:10,paint:{'line-color':'#445','line-width':['interpolate',['linear'],['zoom'],10,.2,14,.9],'line-opacity':.55}},
+     {id:'pt',type:'circle',source:'j','source-layer':'point',minzoom:8,paint:{'circle-color':color,'circle-stroke-color':'#333','circle-stroke-width':1,'circle-radius':['interpolate',['linear'],['zoom'],8,2,13,6]}},
+     {id:'rail0',type:'line',source:'t','source-layer':'rail',paint:{'line-color':'#fff','line-width':['interpolate',['linear'],['zoom'],6,1,12,4.5]}},
+     {id:'rail',type:'line',source:'t','source-layer':'rail',paint:{'line-color':'#2b2b38','line-width':['interpolate',['linear'],['zoom'],6,['case',['==',['get','s'],1],1.4,.5],12,['case',['==',['get','s'],1],3.2,2]]}},
+     {id:'bus',type:'circle',source:'t','source-layer':'bus',minzoom:12,layout:{visibility:'none'},paint:{'circle-color':'#6a4ce2','circle-stroke-color':'#fff','circle-stroke-width':1,'circle-radius':['interpolate',['linear'],['zoom'],12,2,15,5]}},
+     {id:'station',type:'circle',source:'t','source-layer':'station',minzoom:10,paint:{'circle-color':'#fff','circle-stroke-color':'#2b2b38','circle-stroke-width':2,'circle-radius':['interpolate',['linear'],['zoom'],10,2,14,5.5]}},
+     {id:'sel0',type:'line',source:'j','source-layer':'area',filter:['==',['get','pc'],''],paint:{'line-color':'#fff','line-width':6}},
+     {id:'sel',type:'line',source:'j','source-layer':'area',filter:['==',['get','pc'],''],paint:{'line-color':'#1457b8','line-width':3}}]}});
+  window.jpwiMap=map;map.touchZoomRotate.disableRotation();map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');map.addControl(new maplibregl.ScaleControl(),'bottom-right');
+  ready=new Promise(r=>map.once('load',r));
+  ready.then(()=>innerWidth<760&&document.querySelector('.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show'));
+  const pop=new maplibregl.Popup({closeButton:false,closeOnClick:false,offset:10}),hit=p=>map.queryRenderedFeatures(p,{layers:['pt','area']})[0],tr=p=>map.queryRenderedFeatures([[p.x-3,p.y-3],[p.x+3,p.y+3]],{layers:['station','bus','rail']})[0];
+  map.on('mousemove',e=>{const f=ready&&map.getLayer('area')&&hit(e.point);map.getCanvas().style.cursor=f?'pointer':'';const t=map.getLayer('rail')&&tr(e.point);if(!f&&!t)return pop.remove();const q=t?.properties,v=f?.properties.v;pop.setLngLat(e.lngLat).setText(t?(t.layer.id==='station'?`${q.n}駅（${q.l}）`:t.layer.id==='bus'?`バス停 ${q.n}（${q.o}）`:`${q.n}（${q.o}）`):`〒${fmt(f.properties.pc)}　JPWI ${v==null?'値なし':v.toFixed(2).replace('-','−')}`).addTo(map)});
+  map.on('mouseout',()=>pop.remove());map.on('click',e=>{const f=hit(e.point);if(f)show(f.properties.pc,false)});
+  $('hs').onchange=e=>map.setLayoutProperty('hill','visibility',e.target.checked?'visible':'none');
+  const vis=(ls,on)=>ls.forEach(l=>map.setLayoutProperty(l,'visibility',on?'visible':'none')),bz=()=>{$('bz').hidden=!$('bs').checked||map.getZoom()>=12};
+  $('rl').onchange=e=>vis(['rail0','rail','station'],e.target.checked);$('bs').onchange=e=>{vis(['bus'],e.target.checked);$('lb').hidden=!e.target.checked;bz()};map.on('zoom',bz);
+  $('op').oninput=e=>map.setPaintProperty('area','fill-opacity',e.target.value/100);
+  show('9800811',false);
+})().catch(e=>{$('msg').textContent='地図を読み込めませんでした。';console.error(e)});
+}
+</script></body></html>
