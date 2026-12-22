@@ -13,7 +13,7 @@
 | 鉄道・駅（2024年）、バス停（2022年） | 国土交通省 [国土数値情報](https://nlftp.mlit.go.jp/ksj/) を加工 | CC BY 4.0 |
 | 背景地図 | 国土地理院 [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html) | 閲覧時に読み込み（出典明示） |
 
-`data/` はJPWIの値を含むため、非商用の目的に限り利用できます。`lib/` のMapLibre GL JSとPMTilesは、それぞれのライセンスに従います。
+`data/` はJPWIの値を含むため、非商用の目的に限り利用できます。`lib/` には MapLibre GL JS（BSD-3-Clause、`lib/maplibre-gl.LICENSE.txt`）と [PMTiles](https://github.com/protomaps/PMTiles)（BSD-3-Clause）を同梱しています。
 
 ## 注意
 
