@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JPWIマップ</title><link rel="icon" href="data:,">
+<title>ウォーカビリティマップ</title><link rel="icon" href="data:,">
 <!--LIB-->
 <link rel="stylesheet" href="lib/maplibre-gl.css"><script src="lib/maplibre-gl.js"></script><script src="lib/pmtiles.js"></script>
 <!--/LIB-->
@@ -37,10 +37,10 @@ details{border-top:1px solid var(--line);padding:10px 0;font-size:13px}summary{c
 @media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:52dvh 1fr}#map{order:0}#side{order:1;border:0;border-top:1px solid var(--line);padding:12px 16px}#leg{bottom:10px;padding:6px 8px;font-size:11px}#leg div{line-height:1.35}#ctl{padding:8px 12px;z-index:3}.ptxt{display:none}}
 </style></head><body>
 <aside id="side">
-<h1>JPWIマップ</h1><p class="sub">郵便番号界ウォーカビリティ指標（2020年版）<span id="scope"></span></p>
+<h1>ウォーカビリティマップ</h1><p class="sub">歩いて暮らせる度合いを郵便番号でみる<span style="display:inline-block">（JPWI 2020年版）</span><span id="scope"></span></p>
 <label class="ql" for="q">郵便番号または市区町村名で検索</label><form id="f"><input id="q" autocomplete="off" placeholder="例：980-0812、仙台市"><button>検索</button></form><div id="cand"></div>
 <p id="msg" role="status"></p><section id="card" aria-live="polite"></section>
-<details><summary>指標の読み方</summary><p>JPWIは、代表点から道路網で1,000m以内の人口密度・交差点密度・施設種類数を、それぞれ平方根変換して標準化し、平均した値です。0が全国の郵便番号の平均で、大きいほど徒歩で生活しやすい環境を示します。</p><p>代表点は、原則として区域内で人口が最大の250mメッシュの中心です。</p></details>
+<details><summary>指標の読み方</summary><p>ここでいうウォーカビリティは、日常の用事を歩いて済ませやすい環境かどうかを表します。歩道の広さや坂道など、道の歩きやすさは含みません。</p><p>JPWI（全国郵便番号界ウォーカビリティ指標）は、代表点から道路網で1,000m以内の人口密度・交差点密度・施設種類数を、それぞれ平方根変換して標準化し、平均した値です。0が全国の郵便番号の平均で、大きいほど徒歩で生活しやすい環境を示します。</p><p>代表点は、原則として区域内で人口が最大の250mメッシュの中心です。</p></details>
 <details><summary>データと注意事項</summary>
 <p>指標：谷本涼・埴淵知哉・中谷友樹（2023）「全国郵便番号界ウォーカビリティ指標の整備と有用性の検討」季刊地理学 75: 16–26、<a href="https://doi.org/10.51022/data.tga.22597090.v2" target="_blank" rel="noopener">全国郵便番号界ウォーカビリティ指標（JPWI）</a>、CC BY-NC 4.0（非商用利用に限る）。</p>
 <p>期待される総歩行時間：Amagasa et al. (2026) “Dose-response associations between a walkability index and adults' domain-specific walking: A study of 95 cities in Japan” <i>Cities</i> 178: 107339（<a href="https://doi.org/10.1016/j.cities.2026.107339" target="_blank" rel="noopener">論文</a>）の図1aの曲線を読み取り、5分単位に丸めました（CC BY 4.0）。2021年12月のWeb調査に答えた95都市の成人40,286人のデータに、性別と年齢を調整した曲線を当てはめたものです。歩行時間は自己申告で、余暇・通勤・買い物などの合計です。週150分以上歩く人の割合は、同じ論文の図2aから読み取った推定値です。150分は論文で用いられた身体活動ガイドラインに基づく目安で、厚生労働省の推奨値ではありません。長く歩く人が平均を引き上げるため、平均は中央値（140分/週）より大きくなります。一時点の調査なので、JPWIを高めれば歩行が同じだけ増えることを示すものではありません。JPWIが0未満の地域は、全国の郵便番号の49%を占めますが、この調査の回答者では7.4%にとどまるため、推定値は参考値です。</p>
