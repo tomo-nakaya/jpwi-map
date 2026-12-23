@@ -24,6 +24,7 @@ figure{margin:10px 0 0}figure svg{display:block;width:100%;overflow:visible}figu
 .chip{display:inline-block;width:16px;height:16px;border-radius:3px;border:1px solid #0003;align-self:center}
 .note{background:#f3f5f4;border-radius:6px;padding:8px 12px;font-size:13px;margin-top:10px}
 .m{margin-top:14px}.m div:first-child{display:flex;justify-content:space-between;gap:8px}.m strong{font-variant-numeric:tabular-nums}
+.walk{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}h3{font-size:15px;margin:0}.wv{display:flex;align-items:baseline;gap:6px;margin-top:4px}.wv b{font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}.wv span{margin-left:10px;line-height:1.5}
 .bar{position:relative;height:12px;background:#eef1f0;border-radius:3px;margin:3px 0}
 .bar i{position:absolute;top:0;bottom:0;border-radius:3px}.bar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink)}
 details{border-top:1px solid var(--line);padding:10px 0;font-size:13px}summary{cursor:pointer;font-size:14px}details p{margin:8px 0}a{color:var(--accent)}
@@ -41,6 +42,7 @@ details{border-top:1px solid var(--line);padding:10px 0;font-size:13px}summary{c
 <details><summary>指標の読み方</summary><p>JPWIは、代表点から道路網で1,000m以内の人口密度・交差点密度・施設種類数を、それぞれ平方根変換して標準化し、平均した値です。0が全国の郵便番号の平均で、大きいほど徒歩で生活しやすい環境を示します。</p><p>代表点は、原則として区域内で人口が最大の250mメッシュの中心です。</p></details>
 <details><summary>データと注意事項</summary>
 <p>指標：谷本涼・埴淵知哉・中谷友樹（2023）「全国郵便番号界ウォーカビリティ指標の整備と有用性の検討」季刊地理学 75: 16–26、<a href="https://doi.org/10.51022/data.tga.22597090.v2" target="_blank" rel="noopener">全国郵便番号界ウォーカビリティ指標（JPWI）</a>、CC BY-NC 4.0（非商用利用に限る）。</p>
+<p>期待される総歩行時間：Amagasa et al. (2026) “Dose-response associations between a walkability index and adults' domain-specific walking: A study of 95 cities in Japan” <i>Cities</i> 178: 107339（<a href="https://doi.org/10.1016/j.cities.2026.107339" target="_blank" rel="noopener">論文</a>）の図1aの曲線を読み取り、5分単位に丸めました。2021年12月のWeb調査に答えた95都市の成人40,286人のデータに、性別と年齢を調整した曲線を当てはめたものです。歩行時間は自己申告で、余暇・通勤・買い物などの合計です。長く歩く人が平均を引き上げるため、平均は中央値（140分/週）より大きくなります。一時点の調査なので、JPWIを高めれば歩行が同じだけ増えることを示すものではありません。</p>
 <p>境界：jp-postal-polygons（Kuretan, CC BY 4.0, <a href="https://postal-data.kuretan-lab.com/" target="_blank" rel="noopener">postal-data.kuretan-lab.com</a>｜非公式・推定データ）をタイル化のため簡略化して使用。</p>
 <p>交通：国土交通省「国土数値情報（鉄道データ、2024年）（バス停留所データ、2022年）」を加工して作成、CC BY 4.0（<a href="https://nlftp.mlit.go.jp/ksj/" target="_blank" rel="noopener">国土数値情報ダウンロードサイト</a>）。</p>
 <p>市区町村の境界（2026年1月）と主要道路（2024年、高速道路・国道・都道府県道）：国土交通省「国土数値情報（行政区域データ、道路データ）」を加工して作成、CC BY 4.0。都道府県道は拡大すると表示されます。</p>
@@ -73,6 +75,19 @@ function hist(v,lab='この地域'){
     `<path d="M0 ${T+H+.5}H${W}" stroke="#879496"/>`+[-1,0,1,2].map(u=>`<text x="${x(u)}" y="${T+H+14}" text-anchor="middle">${u<0?'−'+-u:u}</text>`).join('')+
     `<path d="M${px} ${T-4}V${T+H}" stroke="#1457b8" stroke-width="2"/><path d="M${px-5} ${T-8}h10l-5 7z" fill="#1457b8"/><text x="${Math.min(W-lab.length*6-18,Math.max(lab.length*6+18,px))}" y="11" text-anchor="middle" class="here">${lab} ${t}</text></svg><figcaption class="sub">全国の郵便番号の分布（横軸：JPWI、縦軸：件数）</figcaption></figure>`;
 }
+// Amagasa et al. (2026) Fig. 1a, digitised at JPWI -1.9 to 2.6 in steps of 0.1: total walking (min/week) and half-width of the 95% CI
+const WY=[165.3,165.9,166.6,167.3,168.0,168.7,169.4,170.1,170.8,171.5,172.1,172.8,173.5,174.2,174.9,175.6,176.3,177.0,177.7,178.5,179.5,181.0,183.0,185.8,189.4,194.1,200.0,207.3,215.7,225.2,235.5,246.5,258.1,270.1,282.5,295.0,307.6,320.1,332.7,345.2,357.8,370.3,382.9,395.5,408.0,420.6],WH=[28.2,26.6,25.2,23.8,22.5,21.2,19.9,18.6,17.3,16.1,14.8,13.5,12.3,11.2,10.0,8.9,7.9,6.9,6.1,5.6,5.3,5.2,5.2,5.1,4.9,4.5,4.1,4.0,4.2,4.4,4.7,4.8,4.9,5.2,5.7,6.7,8.0,9.7,11.4,13.2,15.1,17.0,18.9,20.9,22.9,24.8];
+const wk=(a,v)=>{const t=Math.max(0,Math.min(44.999,(v+1.9)*10)),i=t|0;return a[i]+(a[i+1]-a[i])*(t-i)},r5=v=>Math.round(v/5)*5;
+function walk(v,city){
+  const y=wk(WY,v),e=wk(WH,v),W=330,T=22,H=96,L=26,x=u=>L+(u+1.9)/4.5*(W-L),q=m=>T+H-m/450*H,us=[-1.85,...WY.map((_,i)=>-1.9+i/10).slice(1,45),2.59],P=f=>us.map(u=>`${x(u).toFixed(1)} ${q(f(u)).toFixed(1)}`),px=x(v),lab=`約${r5(y)}分`;
+  return`<section class="walk"><h3>期待される総歩行時間</h3>${city?'<p class="sub">JPWIが中央値の郵便番号の場合</p>':''}<p class="wv"><b>約${r5(y)}</b> 分/週<span class="sub">1日あたり約${Math.round(r5(y)/7)}分<br>95%信頼区間 ${r5(y-e)}〜${r5(y+e)}分/週</span></p>`+
+    `<figure><svg viewBox="0 0 ${W} ${T+H+18}" role="img" aria-label="JPWIと総歩行時間の関係。この値では${lab}/週">`+[0,200,400].map(m=>`<path d="M${L} ${q(m)}H${W}" stroke="${m?'#e3e8e7':'#879496'}"/><text x="${L-5}" y="${q(m)+4}" text-anchor="end">${m}</text>`).join('')+
+    `<path d="M${P(u=>wk(WY,u)+wk(WH,u)).join('L')}L${P(u=>wk(WY,u)-wk(WH,u)).reverse().join('L')}Z" fill="#0f5c6e" fill-opacity=".18"/><path d="M${P(u=>wk(WY,u)).join('L')}" fill="none" stroke="#0f5c6e" stroke-width="2"/>`+
+    [-1,0,1,2].map(u=>`<text x="${x(u)}" y="${T+H+14}" text-anchor="middle">${u<0?'−'+-u:u}</text>`).join('')+
+    `<path d="M${px} ${q(y)}V${T+H}" stroke="#1457b8" stroke-dasharray="3 2"/><circle cx="${px}" cy="${q(y)}" r="5" fill="#1457b8" stroke="#fff" stroke-width="2"/><text x="${Math.min(W-24,Math.max(L+24,px))}" y="${q(y+e)-12}" text-anchor="middle" class="here">${lab}</text></svg><figcaption class="sub">横軸：JPWI、縦軸：総歩行時間（分/週）、帯：95%信頼区間</figcaption></figure>`+
+    (v<0?'<p class="note">参考値です。もとの調査では、JPWIが0未満の地域に住む回答者が全体の7.4%と少なく、推定の根拠が限られます。</p>':'')+
+    '<p class="sub" style="margin-top:8px">JPWIが同じくらいの地域に住む成人の平均を推定した値です。この地域の実測値ではなく、個人差も大きくあります。出典：<a href="https://doi.org/10.1016/j.cities.2026.107339" target="_blank" rel="noopener">Amagasa et al. (2026)</a></p></section>';
+}
 let CT=[],S,map,ready,marker;
 const color=['case',['has','v'],['step',['get','v'],CO[0],...BR.flatMap((b,i)=>[b,CO[i+1]])],NA];
 function card(pc,d){
@@ -82,7 +97,7 @@ function card(pc,d){
     h+=`<div class="score"><span class="chip" style="background:${CO[cls(v)]}"></span><b>${v.toFixed(2).replace('-','−')}</b><span>全国 ${d.r.toLocaleString()} 位<br><span class="sub">${S.n.toLocaleString()} 件中、上位 ${top<1?top.toFixed(1):Math.round(top)}%</span></span></div>`+hist(v);
     h+=M.map(([n,i,k,f])=>{const x=d.v[i],[m,s]=S.z[k],z=(Math.sqrt(x)-m)/s,w=Math.min(Math.abs(z)/3*50,50);
       return`<div class="m"><div><span>${n}</span><strong>${f(x)}</strong></div><div class="bar"><i style="width:${w}%;${z<0?'right':'left'}:50%;background:${z<0?CO[0]:CO[5]}"></i></div><p class="sub">標準化得点 ${sg(z)}（全国の中央値 ${f(k==='popdensity'?Math.round(S.median[k]):S.median[k])}）</p></div>`}).join('');
-    h+='<p class="sub" style="margin-top:12px">中央の線が全国平均です。3つの標準化得点の平均がJPWIになります。地図の青い点は計算の基準となった代表点です。</p>';
+    h+='<p class="sub" style="margin-top:12px">中央の線が全国平均です。3つの標準化得点の平均がJPWIになります。地図の青い点は計算の基準となった代表点です。</p>'+walk(v);
     if(d.k==='n')h+='<p class="note">境界データがないため、代表点の位置を表示しています。</p>';}
   if(d.k==='e')h+='<p class="note">この区域の境界は推定を含みます。目安としてご覧ください。</p>';
   $('card').innerHTML=h;
@@ -92,7 +107,7 @@ const full=c=>c[1]+c[2],find=t=>{const k=t.normalize('NFKC').replace(/[\s　]/g,
 function cands(l){$('cand').replaceChildren(...l.map(c=>{const b=document.createElement('button');b.type='button';b.textContent=full(c);b.onclick=()=>showCity(c);return b}))}
 async function showCity(c){
   $('msg').textContent='';cands([]);$('q').value=full(c);const[,p,n,b,k,m]=c;
-  $('card').innerHTML=`<h2>${esc(p+n)}</h2>`+(k?`<div class="score"><span class="chip" style="background:${CO[cls(m)]}"></span><b>${m.toFixed(2).replace('-','−')}</b><span>JPWIの中央値<br><span class="sub">郵便番号 ${k.toLocaleString()} 件</span></span></div>${hist(m,'中央値')}<p class="sub" style="margin-top:12px">郵便番号ごとの値を並べた中央の値です（人口による重みづけなし）。地図の区域を選ぶと、郵便番号ごとの内訳が出ます。</p>`:'<p class="note">この市区町村にはJPWIの値がありません。</p>');
+  $('card').innerHTML=`<h2>${esc(p+n)}</h2>`+(k?`<div class="score"><span class="chip" style="background:${CO[cls(m)]}"></span><b>${m.toFixed(2).replace('-','−')}</b><span>JPWIの中央値<br><span class="sub">郵便番号 ${k.toLocaleString()} 件</span></span></div>${hist(m,'中央値')}<p class="sub" style="margin-top:12px">郵便番号ごとの値を並べた中央の値です（人口による重みづけなし）。地図の区域を選ぶと、郵便番号ごとの内訳が出ます。</p>${walk(m,true)}`:'<p class="note">この市区町村にはJPWIの値がありません。</p>');
   await ready;for(const l of['sel','sel0'])map.setFilter(l,['==',['get','pc'],'']);for(const l of['cs','cs0'])map.setFilter(l,['==',['get','c'],c[0]]);
   marker?.remove();marker=null;map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:Math.min(40,map.getContainer().clientHeight/10),maxZoom:14,duration:900});
 }
