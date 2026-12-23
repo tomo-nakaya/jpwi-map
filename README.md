@@ -12,7 +12,7 @@
 | 郵便番号の境界 | [jp-postal-polygons](https://postal-data.kuretan-lab.com/) v2026.12.3（Kuretan、非公式・推定データ）を簡略化 | CC BY 4.0 |
 | 鉄道・駅（2024年）、バス停（2022年） | 国土交通省 [国土数値情報](https://nlftp.mlit.go.jp/ksj/) を加工 | CC BY 4.0 |
 | 立地適正化計画（2024年度） | 国土交通省 [国土数値情報（都市計画決定情報）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A55-2024.html) を加工。491市町村を収録 | CC BY 4.0 |
-| 期待される総歩行時間 | Amagasa et al. (2026) Cities 178: 107339 の図1aの曲線を読み取った値（`src/walk_curve.csv`）。[doi:10.1016/j.cities.2026.107339](https://doi.org/10.1016/j.cities.2026.107339) | CC BY 4.0 |
+| 期待される総歩行時間、週150分以上歩く人の割合 | Amagasa et al. (2026) Cities 178: 107339 の図1aと図2aの曲線を読み取った値（`src/walk_curve.csv`）。[doi:10.1016/j.cities.2026.107339](https://doi.org/10.1016/j.cities.2026.107339) | CC BY 4.0 |
 | 市区町村の境界（2026年1月）、主要道路（2024年） | 国土交通省 [国土数値情報（行政区域、道路）](https://nlftp.mlit.go.jp/ksj/) を加工 | CC BY 4.0 |
 | 背景地図 | 国土地理院 [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html) | 閲覧時に読み込み（出典明示） |
 
