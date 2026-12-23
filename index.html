@@ -14,6 +14,7 @@ h1{font-size:21px;line-height:1.3;margin:0}h2{font-size:18px;line-height:1.4;mar
 p{margin:0}.sub{color:var(--sub);font-size:13px}
 .ql{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}form{display:flex;gap:8px;margin:0 0 4px}
 #q{flex:1;font:inherit;font-size:17px;padding:8px 12px;border:1px solid #879496;border-radius:6px;letter-spacing:.04em}
+#q::placeholder{font-size:15px;letter-spacing:0}
 button{font:inherit;cursor:pointer}form button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:0 18px;min-height:44px}
 :focus-visible{outline:3px solid #e2a13b;outline-offset:1px}
 #cand{display:grid;gap:2px}#cand button{text-align:left;background:#f3f5f4;border:0;border-radius:4px;padding:7px 12px;min-height:38px;font-size:14px}#cand button:hover{background:#dfe9ea}
@@ -38,13 +39,14 @@ details{border-top:1px solid var(--line);padding:10px 0;font-size:13px}summary{c
 </style></head><body>
 <aside id="side">
 <h1>JPWIマップ</h1><p>歩いて暮らせる度合いを郵便番号でみる<span id="scope"></span></p><p class="sub" style="font-size:12px">JPWI：全国郵便番号界ウォーカビリティ指標（2020年版）</p>
-<label class="ql" for="q">郵便番号または市区町村名で検索</label><form id="f"><input id="q" autocomplete="off" placeholder="例：980-0812、仙台市"><button>検索</button></form><div id="cand"></div>
+<label class="ql" for="q">郵便番号・市区町村名・町名で検索</label><form id="f"><input id="q" autocomplete="off" placeholder="例：980-0812、仙台市、片平"><button>検索</button></form><div id="cand"></div>
 <p id="msg" role="status"></p><section id="card" aria-live="polite"></section>
 <details><summary>指標の読み方</summary><p>ここでいうウォーカビリティは、日常の用事を歩いて済ませやすい環境かどうかを表します。歩道の広さや坂道など、道の歩きやすさは含みません。</p><p>JPWI（全国郵便番号界ウォーカビリティ指標）は、代表点から道路網で1,000m以内の人口密度・交差点密度・施設種類数を、それぞれ平方根変換して標準化し、平均した値です。0が全国の郵便番号の平均で、大きいほど徒歩で生活しやすい環境を示します。</p><p>代表点は、原則として区域内で人口が最大の250mメッシュの中心です。</p></details>
 <details><summary>データと注意事項</summary>
 <p>指標：谷本涼・埴淵知哉・中谷友樹（2023）「全国郵便番号界ウォーカビリティ指標の整備と有用性の検討」季刊地理学 75: 16–26、<a href="https://doi.org/10.51022/data.tga.22597090.v2" target="_blank" rel="noopener">全国郵便番号界ウォーカビリティ指標（JPWI）</a>、CC BY-NC 4.0（非商用利用に限る）。</p>
 <p>期待される総歩行時間：Amagasa et al. (2026) “Dose-response associations between a walkability index and adults' domain-specific walking: A study of 95 cities in Japan” <i>Cities</i> 178: 107339（<a href="https://doi.org/10.1016/j.cities.2026.107339" target="_blank" rel="noopener">論文</a>）の図1aの曲線を読み取り、5分単位に丸めました（CC BY 4.0）。2021年12月のWeb調査に答えた95都市の成人40,286人のデータに、性別と年齢を調整した曲線を当てはめたものです。歩行時間は自己申告で、余暇・通勤・買い物などの合計です。週150分以上歩く人の割合は、同じ論文の図2aから読み取った推定値です。150分は論文で用いられた身体活動ガイドラインに基づく目安で、厚生労働省の推奨値ではありません。長く歩く人が平均を引き上げるため、平均は中央値（140分/週）より大きくなります。一時点の調査なので、JPWIを高めれば歩行が同じだけ増えることを示すものではありません。JPWIが0未満の地域は、全国の郵便番号の49%を占めますが、この調査の回答者では7.4%にとどまるため、推定値は参考値です。</p>
 <p>境界：jp-postal-polygons（Kuretan, CC BY 4.0, <a href="https://postal-data.kuretan-lab.com/" target="_blank" rel="noopener">postal-data.kuretan-lab.com</a>｜非公式・推定データ）をタイル化のため簡略化して使用。</p>
+<p>町名の検索：日本郵便の郵便番号データ（2026年12月、jp-postal-polygons の付属資料による）。</p>
 <p>交通：国土交通省「国土数値情報（鉄道データ、2024年）（バス停留所データ、2022年）」を加工して作成、CC BY 4.0（<a href="https://nlftp.mlit.go.jp/ksj/" target="_blank" rel="noopener">国土数値情報ダウンロードサイト</a>）。</p>
 <p>市区町村の境界（2026年1月）と主要道路（2024年、高速道路・国道・都道府県道）：国土交通省「国土数値情報（行政区域データ、道路データ）」を加工して作成、CC BY 4.0。都道府県道は拡大すると表示されます。</p>
 <p>立地適正化計画：国土交通省「国土数値情報（都市計画決定情報データ、2024年度）」を加工して作成、CC BY 4.0（<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A55-2024.html" target="_blank" rel="noopener">データの説明</a>）。区域はおおよその位置を示すもので、最新・正確な範囲は各自治体にご確認ください。計画があってもデータが収録されていない市町村があります。</p>
@@ -92,8 +94,9 @@ function walk(v,city){
 }
 let CT=[],S,map,ready,marker;
 const color=['case',['has','v'],['step',['get','v'],CO[0],...BR.flatMap((b,i)=>[b,CO[i+1]])],NA];
-function card(pc,d){
-  let h=`<h2>〒${fmt(pc)}</h2><p>${d.a?.[1]?esc(PF[d.a[0]-1])+esc(d.a[1])+' '+esc(d.a[2]==='以下に掲載がない場合'?'（町名の掲載がない地域）':d.a[2]):'現行の郵便番号一覧にない番号です'}</p>`;
+function card(pc,d,town){
+  let h=`<h2>〒${fmt(pc)}</h2><p>${d.a?.[1]?esc(PF[d.a[0]-1])+esc(d.a[1])+' '+esc(d.a[2]==='以下に掲載がない場合'?'（町名の掲載がない地域）':d.a[2]?.replaceAll(';','、')):'現行の郵便番号一覧にない番号です'}</p>`;
+  if(town&&!d.a?.[2]?.split(';').includes(town))h+=`<p class="sub">「${esc(town)}」もこの郵便番号です。</p>`;
   if(!d.v)h+='<p class="note">この郵便番号にはJPWIの値がありません。JPWIは2021年7月頃の郵便番号に基づいています。</p>';
   else{const[v]=d.v,top=d.r/S.n*100;
     h+=`<div class="score"><span class="chip" style="background:${CO[cls(v)]}"></span><b>${v.toFixed(2).replace('-','−')}</b><span>全国 ${d.r.toLocaleString()} 位<br><span class="sub">${S.n.toLocaleString()} 件中、上位 ${top<1?top.toFixed(1):Math.round(top)}%</span></span></div>`+hist(v);
@@ -106,27 +109,48 @@ function card(pc,d){
 }
 const full=c=>c[1]+c[2],find=t=>{const k=t.normalize('NFKC').replace(/[\s　]/g,'').replace(/ヶ/g,'ケ'),n=s=>s.replace(/ヶ/g,'ケ');if(!k)return[];
   const sc=c=>{const f=n(full(c)),m=n(c[2]);return m===k||f===k?0:m.startsWith(k)?1:f.startsWith(k)?2:f.includes(k)?3:9};return CT.map(c=>[sc(c),c]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0])};
-function cands(l){$('cand').replaceChildren(...l.map(c=>{const b=document.createElement('button');b.type='button';b.textContent=full(c);b.onclick=()=>showCity(c);return b}))}
+function cands(l){$('cand').replaceChildren(...l.map(([s,go])=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=go;return b}))}
+// Place names (0.9 MB compressed) are fetched only when a name is first typed. TW rows: [prefecture + municipality, name, postcode, normalised municipality, normalised name without brackets]
+let TW,twp;
+const nm=s=>s.normalize('NFKC').replace(/\s/g,'').replace(/ヶ/g,'ケ'),towns=()=>twp??=getJSON('towns','data/towns.json').then(d=>{TW=(d||[]).flatMap(([p,m,s])=>{const f=PF[p-1]+m,k=nm(f);return s.split('|').map(x=>{const t=x.slice(7);return[f,t,x.slice(0,7),k,nm(t.replace(/（.*/,''))]})})}).catch(e=>{twp=null;throw e});
+function findTown(t){
+  const go=(k,ts)=>{const r=[];if(k)for(const x of TW||[]){const b=x[4],f=x[3]+b;let s=9;
+      if(ts.length>1){if(ts.every(u=>f.includes(u))&&b.includes(ts.at(-1)))s=b===ts.at(-1)?0:2}
+      if(s&&f.endsWith(k)&&k.length>=b.length)s=0;else if(s>1&&b.startsWith(k))s=1;else if(s>2&&f.lastIndexOf(k)+k.length>x[3].length&&f.includes(k))s=2;
+      if(s<9)r.push([s,x])}return r.sort((a,b)=>a[0]-b[0])};
+  const k=nm(t),r=go(k,t.normalize('NFKC').trim().split(/\s+/).map(nm));if(r.length)return r;
+  const c=k.replace(/([一二三四五六七八九十]+|\d+)丁目.*$|\d.*$/,'');return c!==k&&c.length>1?go(c,[c]).filter(x=>!x[0]):r;
+}
+function suggest(t){
+  const c=find(t),w=findTown(t),C=l=>l.map(x=>[full(x[1]),()=>showCity(x[1])]),T=l=>l.map(([,x])=>[`${x[0]} ${x[1]}（〒${fmt(x[2])}）`,()=>show(x[2],true,true,x[1])]);
+  const a=[...C(c.filter(x=>x[0]<3)),...T(w.filter(x=>!x[0])),...C(c.filter(x=>x[0]>2)),...T(w.filter(x=>x[0]))],e=c.filter(x=>!x[0]),v=w.filter(x=>!x[0]);
+  const one=e.length===1?C(e)[0]:!c.length&&v.length===1?T(v)[0]:c.length===1&&!v.length?C(c)[0]:a.length===1?a[0]:null;
+  return{a,one};
+}
+const isPc=t=>/\d/.test(t)&&!/[^\d\s〒\-‐-―−ー]/.test(t);
 async function showCity(c){
   $('msg').textContent='';cands([]);$('q').value=full(c);const[,p,n,b,k,m]=c;
   $('card').innerHTML=`<h2>${esc(p+n)}</h2>`+(k?`<div class="score"><span class="chip" style="background:${CO[cls(m)]}"></span><b>${m.toFixed(2).replace('-','−')}</b><span>JPWIの中央値<br><span class="sub">郵便番号 ${k.toLocaleString()} 件</span></span></div>${hist(m,'中央値')}<p class="sub" style="margin-top:12px">郵便番号ごとの値を並べた中央の値です（人口による重みづけなし）。地図の区域を選ぶと、郵便番号ごとの内訳が出ます。</p>${walk(m,true)}`:'<p class="note">この市区町村にはJPWIの値がありません。</p>');
   await ready;for(const l of['sel','sel0'])map.setFilter(l,['==',['get','pc'],'']);for(const l of['cs','cs0'])map.setFilter(l,['==',['get','c'],c[0]]);
   marker?.remove();marker=null;map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:Math.min(40,map.getContainer().clientHeight/10),maxZoom:14,duration:900});
 }
-async function show(pc,move=true,fill=true){
+async function show(pc,move=true,fill=true,town=''){
   $('msg').textContent='';let d;
   try{d=await look(pc)}catch{$('msg').textContent='データを読み込めませんでした。通信状態を確認してください。';return}
   if(!d||d.k==='s'){$('msg').textContent=d?`〒${fmt(pc)} は大口事業所の個別番号のため、区域とJPWIがありません。`:`〒${fmt(pc)} は${S.pref?'試作版の収録範囲（宮城県）に':''}見つかりませんでした。`;return}
-  if(fill){cands([]);$('q').value=fmt(pc)}card(pc,d);await ready;for(const l of['cs','cs0'])map.setFilter(l,['==',['get','c'],'']);
+  if(fill){cands([]);$('q').value=fmt(pc)}card(pc,d,town);await ready;for(const l of['cs','cs0'])map.setFilter(l,['==',['get','c'],'']);
   for(const l of['sel','sel0'])map.setFilter(l,['==',['get','pc'],pc]);
   marker?.remove();marker=null;if(d.p)marker=new maplibregl.Marker({color:'#1457b8',scale:.7}).setLngLat(d.p).addTo(map);
   if(move){if(d.b){const b=[...d.b];map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:Math.min(90,map.getContainer().clientHeight/5),maxZoom:15,duration:900})}else map.flyTo({center:d.p,zoom:14,duration:900})}
 }
-$('q').oninput=e=>{const t=e.target.value;$('msg').textContent='';cands(/\d/.test(t.normalize('NFKC'))?[]:find(t).slice(0,8).map(x=>x[1]))};
-$('f').onsubmit=e=>{e.preventDefault();const t=$('q').value.normalize('NFKC'),s=t.replace(/\D/g,'');
-  if(s){if(s.length!==7){$('msg').textContent='郵便番号は7桁の数字で入力してください。';return}return void show(s)}
-  const l=find(t),x=l.filter(v=>v[0]===0);if(x.length===1||l.length===1)return void showCity((x[0]||l[0])[1]);
-  cands(l.slice(0,8).map(v=>v[1]));$('msg').textContent=!t.trim()?'郵便番号か市区町村名を入力してください。':l.length?'候補から選んでください。':`「${t.trim()}」に当てはまる市区町村は見つかりませんでした。`};
+const LIM=10;
+$('q').oninput=async()=>{const q=()=>$('q').value,t=q();$('msg').textContent='';if(!t.trim()||isPc(t.normalize('NFKC')))return cands([]);cands(suggest(t).a.slice(0,LIM));if(!TW){await towns().catch(()=>{});if(q()===t)cands(suggest(t).a.slice(0,LIM))}};
+$('f').onsubmit=async e=>{e.preventDefault();const v=$('q').value,t=v.normalize('NFKC'),s=t.replace(/\D/g,'');
+  if(s.length===7)return void show(s);if(isPc(t)){$('msg').textContent='郵便番号は7桁の数字で入力してください。';return}
+  if(!t.trim()){cands([]);$('msg').textContent='郵便番号、市区町村名、町名のいずれかを入力してください。';return}
+  if(!TW){$('msg').textContent='町名の一覧を読み込んでいます。';let ng;await towns().catch(()=>{ng=1});if($('q').value!==v)return;$('msg').textContent=ng?'町名の一覧を読み込めませんでした。市区町村名だけで検索します。':''}
+  const{a,one}=suggest(t);if(one)return void one[1]();
+  cands(a.slice(0,LIM));$('msg').textContent=a.length>LIM?`候補は${a.length.toLocaleString()}件あります。「仙台市 片平」のように市区町村名を付けると絞り込めます。`:a.length?'候補から選んでください。':`「${t.trim()}」に当てはまる市区町村や町名は見つかりませんでした。`};
 (async()=>{
   S=await getJSON('stats','data/stats.json?v=2');CT=await getJSON('cities','data/cities.json')||[];if(S.pref)$('scope').textContent='・宮城県の試作版';
   const proto=new pmtiles.Protocol();maplibregl.addProtocol('pmtiles',proto.tile);let url='pmtiles://'+new URL('data/jpwi.pmtiles',location.href).href;

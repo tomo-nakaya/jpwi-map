@@ -1,6 +1,6 @@
 # JPWIマップ
 
-全国郵便番号界ウォーカビリティ指標（JPWI、2020年版）を郵便番号ごとに表示するWebマップです。郵便番号か市区町村名で検索するか、地図をクリックすると、区域、JPWI、全国順位、3要素の値を確認できます。
+全国郵便番号界ウォーカビリティ指標（JPWI、2020年版）を郵便番号ごとに表示するWebマップです。郵便番号・市区町村名・町名で検索するか、地図をクリックすると、区域、JPWI、全国順位、3要素の値を確認できます。
 
 サーバー側の処理はなく、`index.html`・`lib/`・`data/` を置くだけで動きます（HTTP Rangeに対応したサーバーが必要です）。
 
@@ -24,4 +24,4 @@
 
 ## データの作り直し
 
-`src/build_data.py`、`src/build_transit.py`、`src/fetch_plan.py`、`src/build_plan.py`、`src/fetch_admin_road.py`、`src/build_admin.py` の順に実行します。必要なPythonパッケージは pandas、pyarrow、shapely、tippecanoe です。入力の置き方は各ファイルの冒頭を参照してください。
+`src/build_data.py`、`src/build_towns.py`、`src/build_transit.py`、`src/fetch_plan.py`、`src/build_plan.py`、`src/fetch_admin_road.py`、`src/build_admin.py` の順に実行します。必要なPythonパッケージは pandas、pyarrow、shapely、tippecanoe です。入力の置き方は各ファイルの冒頭を参照してください。
