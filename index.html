@@ -12,7 +12,7 @@ body{margin:0;font:15px/1.6 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo
 #map{position:relative;height:100%}
 h1{font-size:21px;line-height:1.3;margin:0}h2{font-size:18px;line-height:1.4;margin:0}
 p{margin:0}.sub{color:var(--sub);font-size:13px}
-form{display:flex;gap:8px;margin:14px 0 4px}
+.ql{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}form{display:flex;gap:8px;margin:0 0 4px}
 #q{flex:1;font:inherit;font-size:17px;padding:8px 12px;border:1px solid #879496;border-radius:6px;letter-spacing:.04em}
 button{font:inherit;cursor:pointer}form button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:0 18px;min-height:44px}
 :focus-visible{outline:3px solid #e2a13b;outline-offset:1px}
@@ -36,7 +36,7 @@ details{border-top:1px solid var(--line);padding:10px 0;font-size:13px}summary{c
 </style></head><body>
 <aside id="side">
 <h1>JPWIマップ</h1><p class="sub">郵便番号界ウォーカビリティ指標（2020年版）<span id="scope"></span></p>
-<form id="f"><input id="q" autocomplete="off" placeholder="郵便番号・市区町村名" aria-label="郵便番号（7桁）または市区町村名"><button>表示</button></form><div id="cand"></div>
+<label class="ql" for="q">郵便番号または市区町村名で検索</label><form id="f"><input id="q" autocomplete="off" placeholder="例：980-0811、仙台市"><button>検索</button></form><div id="cand"></div>
 <p id="msg" role="status"></p><section id="card" aria-live="polite"></section>
 <details><summary>指標の読み方</summary><p>JPWIは、代表点から道路網で1,000m以内の人口密度・交差点密度・施設種類数を、それぞれ平方根変換して標準化し、平均した値です。0が全国の郵便番号の平均で、大きいほど徒歩で生活しやすい環境を示します。</p><p>代表点は、原則として区域内で人口が最大の250mメッシュの中心です。</p></details>
 <details><summary>データと注意事項</summary>
@@ -96,11 +96,11 @@ async function showCity(c){
   await ready;for(const l of['sel','sel0'])map.setFilter(l,['==',['get','pc'],'']);for(const l of['cs','cs0'])map.setFilter(l,['==',['get','c'],c[0]]);
   marker?.remove();marker=null;map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:Math.min(40,map.getContainer().clientHeight/10),maxZoom:14,duration:900});
 }
-async function show(pc,move=true){
+async function show(pc,move=true,fill=true){
   $('msg').textContent='';let d;
   try{d=await look(pc)}catch{$('msg').textContent='データを読み込めませんでした。通信状態を確認してください。';return}
   if(!d||d.k==='s'){$('msg').textContent=d?`〒${fmt(pc)} は大口事業所の個別番号のため、区域とJPWIがありません。`:`〒${fmt(pc)} は${S.pref?'試作版の収録範囲（宮城県）に':''}見つかりませんでした。`;return}
-  cands([]);$('q').value=fmt(pc);card(pc,d);await ready;for(const l of['cs','cs0'])map.setFilter(l,['==',['get','c'],'']);
+  if(fill){cands([]);$('q').value=fmt(pc)}card(pc,d);await ready;for(const l of['cs','cs0'])map.setFilter(l,['==',['get','c'],'']);
   for(const l of['sel','sel0'])map.setFilter(l,['==',['get','pc'],pc]);
   marker?.remove();marker=null;if(d.p)marker=new maplibregl.Marker({color:'#1457b8',scale:.7}).setLngLat(d.p).addTo(map);
   if(move){if(d.b){const b=[...d.b];map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:Math.min(90,map.getContainer().clientHeight/5),maxZoom:15,duration:900})}else map.flyTo({center:d.p,zoom:14,duration:900})}
@@ -152,7 +152,7 @@ $('f').onsubmit=e=>{e.preventDefault();const t=$('q').value.normalize('NFKC'),s=
   $('rl').onchange=e=>vis(['rail0','rail','station'],e.target.checked);$('bd').onchange=e=>vis(['bd0','bd1','bd2','bd3','nm0','nm1','nm2'],e.target.checked);$('rd').onchange=e=>vis([1,2,3].flatMap(k=>['rc'+k,'rf'+k]),e.target.checked);$('bs').onchange=e=>{vis(['bus'],e.target.checked);$('lb').hidden=!e.target.checked;bz()};map.on('zoom',bz);map.on('zoom',bh);
   for(const[t]of PL)$('pl'+t).onchange=e=>vis(['pl'+t,'pf'+t],e.target.checked);
   $('op').oninput=e=>map.setPaintProperty('area','fill-opacity',e.target.value/100);
-  show('9800811',false);
+  show('9800811',false,false);
 })().catch(e=>{$('msg').textContent='地図を読み込めませんでした。';console.error(e)});
 }
 </script></body></html>
