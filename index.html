@@ -13,9 +13,10 @@ body{margin:0;font:15px/1.6 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo
 h1{font-size:21px;line-height:1.3;margin:0}h2{font-size:18px;line-height:1.4;margin:0}
 p{margin:0}.sub{color:var(--sub);font-size:13px}
 form{display:flex;gap:8px;margin:14px 0 4px}
-#q{flex:1;font:inherit;font-size:18px;padding:8px 12px;border:1px solid #879496;border-radius:6px;letter-spacing:.04em}
+#q{flex:1;font:inherit;font-size:17px;padding:8px 12px;border:1px solid #879496;border-radius:6px;letter-spacing:.04em}
 button{font:inherit;cursor:pointer}form button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:0 18px;min-height:44px}
 :focus-visible{outline:3px solid #e2a13b;outline-offset:1px}
+#cand{display:grid;gap:2px}#cand button{text-align:left;background:#f3f5f4;border:0;border-radius:4px;padding:7px 12px;min-height:38px;font-size:14px}#cand button:hover{background:#dfe9ea}
 #msg{min-height:22px;font-size:13px;color:#8c2f22}
 #card{border-top:1px solid var(--line);padding:14px 0}
 .score{display:flex;align-items:baseline;gap:12px;margin:10px 0 2px}.score b{font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -35,18 +36,19 @@ details{border-top:1px solid var(--line);padding:10px 0;font-size:13px}summary{c
 </style></head><body>
 <aside id="side">
 <h1>JPWIマップ</h1><p class="sub">郵便番号界ウォーカビリティ指標（2020年版）<span id="scope"></span></p>
-<form id="f"><input id="q" inputmode="numeric" autocomplete="postal-code" placeholder="980-0811" aria-label="郵便番号（7桁）"><button>表示</button></form>
+<form id="f"><input id="q" autocomplete="off" placeholder="郵便番号・市区町村名" aria-label="郵便番号（7桁）または市区町村名"><button>表示</button></form><div id="cand"></div>
 <p id="msg" role="status"></p><section id="card" aria-live="polite"></section>
 <details><summary>指標の読み方</summary><p>JPWIは、代表点から道路網で1,000m以内の人口密度・交差点密度・施設種類数を、それぞれ平方根変換して標準化し、平均した値です。0が全国の郵便番号の平均で、大きいほど徒歩で生活しやすい環境を示します。</p><p>代表点は、原則として区域内で人口が最大の250mメッシュの中心です。</p></details>
 <details><summary>データと注意事項</summary>
 <p>指標：谷本涼・埴淵知哉・中谷友樹（2023）「全国郵便番号界ウォーカビリティ指標の整備と有用性の検討」季刊地理学 75: 16–26、<a href="https://doi.org/10.51022/data.tga.22597090.v2" target="_blank" rel="noopener">全国郵便番号界ウォーカビリティ指標（JPWI）</a>、CC BY-NC 4.0（非商用利用に限る）。</p>
 <p>境界：jp-postal-polygons（Kuretan, CC BY 4.0, <a href="https://postal-data.kuretan-lab.com/" target="_blank" rel="noopener">postal-data.kuretan-lab.com</a>｜非公式・推定データ）をタイル化のため簡略化して使用。</p>
 <p>交通：国土交通省「国土数値情報（鉄道データ、2024年）（バス停留所データ、2022年）」を加工して作成、CC BY 4.0（<a href="https://nlftp.mlit.go.jp/ksj/" target="_blank" rel="noopener">国土数値情報ダウンロードサイト</a>）。</p>
+<p>市区町村の境界（2026年1月）と主要道路（2024年、高速道路・国道・都道府県道）：国土交通省「国土数値情報（行政区域データ、道路データ）」を加工して作成、CC BY 4.0。都道府県道は拡大すると表示されます。</p>
 <p>立地適正化計画：国土交通省「国土数値情報（都市計画決定情報データ、2024年度）」を加工して作成、CC BY 4.0（<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A55-2024.html" target="_blank" rel="noopener">データの説明</a>）。区域はおおよその位置を示すもので、最新・正確な範囲は各自治体にご確認ください。計画があってもデータが収録されていない市町村があります。</p>
 <p>背景：国土地理院「地理院タイル（淡色地図、標準地図、白地図、全国最新写真、陰影起伏図）」。航空写真のデータソース：Landsat8画像（GSI,TSIC,GEO Grid/AIST）, Landsat8画像（courtesy of the U.S. Geological Survey）, 海底地形（GEBCO）、GRUS画像（© Axelspace）。Shoreline data is derived from: United States. National Imagery and Mapping Agency. "Vector Map Level 0 (VMAP0)." Bethesda, MD: Denver, CO: The Agency; USGS Information Services, 1997.</p>
 <p>この地図の境界は、JPWIの計算に使われた2021年頃の郵便番号界とは別のデータです。形が異なる場合や、境界のない郵便番号があります。境界がないものは代表点を四角で示します。</p></details>
 </aside>
-<main id="map"><details id="ctl" class="box" open><summary>表示の切り替え</summary><label>背景 <select id="bg"></select></label><div class="sub" id="bh" hidden>拡大すると表示されます</div><label><input type="checkbox" id="hs" checked> 陰影起伏</label><label><input type="checkbox" id="rl" checked> 鉄道・駅</label><label><input type="checkbox" id="bs"> バス停<span class="sub" id="bz" hidden>（拡大すると表示）</span></label><fieldset id="pl"><legend>立地適正化計画</legend></fieldset><label>塗りの濃さ <input type="range" id="op" min="0" max="100" value="70"></label></details><div id="leg" class="box"></div></main>
+<main id="map"><details id="ctl" class="box" open><summary>表示の切り替え</summary><label>背景 <select id="bg"></select></label><div class="sub" id="bh" hidden>拡大すると表示されます</div><label><input type="checkbox" id="hs" checked> 陰影起伏</label><label><input type="checkbox" id="bd"> <svg width="22" height="8"><path d="M0 4H22" stroke="#3a1d6e" stroke-width="2.4" stroke-dasharray="8 2 2 2"/></svg>市区町村の境界・名前</label><label><input type="checkbox" id="rd"> <svg width="22" height="8"><path d="M0 4H22" stroke="#555" stroke-width="6"/><path d="M0 4H11" stroke="#ffd93b" stroke-width="3.6"/><path d="M11 4H22" stroke="#fff" stroke-width="3.6"/></svg>主要道路</label><label><input type="checkbox" id="rl"> 鉄道・駅</label><label><input type="checkbox" id="bs"> バス停<span class="sub" id="bz" hidden>（拡大すると表示）</span></label><fieldset id="pl"><legend>立地適正化計画</legend></fieldset><label>塗りの濃さ <input type="range" id="op" min="0" max="100" value="70"></label></details><div id="leg" class="box"></div></main>
 <!--DATA-->
 <script>
 {
@@ -64,14 +66,14 @@ const PL=[[0,'計画区域','#4a4a4a',1.8,[3,2]],[1,'居住誘導区域','#1f7a1
 $('pl').insertAdjacentHTML('beforeend',PL.map(([t,n,c,w,d])=>`<label><input type="checkbox" id="pl${t}"> <svg width="22" height="14"><rect x="1" y="1" width="20" height="12" fill="${c}" fill-opacity="${t?.1:.06}" stroke="${c}" stroke-width="${w-.4}"${d?' stroke-dasharray="4 2.5"':''}/></svg>${n}</label>`).join(''));
 $('bg').innerHTML=BG.map(b=>`<option value="${b[0]}">${b[1]}</option>`).join('');
 if(innerWidth<760)$('ctl').open=false;
-function hist(v){
+function hist(v,lab='この地域'){
   const{x0,w,n}=S.hist,W=330,T=22,H=78,x=u=>(u-x0)/(w*n.length)*W,mx=Math.max(...n),k=W/n.length,px=x(v),t=v.toFixed(2).replace('-','−');
-  return`<figure><svg viewBox="0 0 ${W} ${T+H+18}" role="img" aria-label="全国のJPWIの分布。この郵便番号は${t}">`+
+  return`<figure><svg viewBox="0 0 ${W} ${T+H+18}" role="img" aria-label="全国のJPWIの分布。${lab}は${t}">`+
     n.map((c,i)=>{const a=x0+i*w,h=c/mx*H;return`<rect x="${(i*k+.5).toFixed(1)}" y="${(T+H-h).toFixed(1)}" width="${(k-1).toFixed(1)}" height="${h.toFixed(1)}" fill="${CO[cls(a+w/2)]}"><title>${a.toFixed(1)} 〜 ${(a+w).toFixed(1)}：${c.toLocaleString()} 件</title></rect>`}).join('')+
     `<path d="M0 ${T+H+.5}H${W}" stroke="#879496"/>`+[-1,0,1,2].map(u=>`<text x="${x(u)}" y="${T+H+14}" text-anchor="middle">${u<0?'−'+-u:u}</text>`).join('')+
-    `<path d="M${px} ${T-4}V${T+H}" stroke="#1457b8" stroke-width="2"/><path d="M${px-5} ${T-8}h10l-5 7z" fill="#1457b8"/><text x="${Math.min(W-34,Math.max(34,px))}" y="11" text-anchor="middle" class="here">この地域 ${t}</text></svg><figcaption class="sub">全国の郵便番号の分布（横軸：JPWI、縦軸：件数）</figcaption></figure>`;
+    `<path d="M${px} ${T-4}V${T+H}" stroke="#1457b8" stroke-width="2"/><path d="M${px-5} ${T-8}h10l-5 7z" fill="#1457b8"/><text x="${Math.min(W-lab.length*6-18,Math.max(lab.length*6+18,px))}" y="11" text-anchor="middle" class="here">${lab} ${t}</text></svg><figcaption class="sub">全国の郵便番号の分布（横軸：JPWI、縦軸：件数）</figcaption></figure>`;
 }
-let S,map,ready,marker;
+let CT=[],S,map,ready,marker;
 const color=['case',['has','v'],['step',['get','v'],CO[0],...BR.flatMap((b,i)=>[b,CO[i+1]])],NA];
 function card(pc,d){
   let h=`<h2>〒${fmt(pc)}</h2><p>${d.a?.[1]?esc(PF[d.a[0]-1])+esc(d.a[1])+' '+esc(d.a[2]==='以下に掲載がない場合'?'（町名の掲載がない地域）':d.a[2]):'現行の郵便番号一覧にない番号です'}</p>`;
@@ -85,35 +87,55 @@ function card(pc,d){
   if(d.k==='e')h+='<p class="note">この区域の境界は推定を含みます。目安としてご覧ください。</p>';
   $('card').innerHTML=h;
 }
+const full=c=>c[1]+c[2],find=t=>{const k=t.normalize('NFKC').replace(/[\s　]/g,'').replace(/ヶ/g,'ケ'),n=s=>s.replace(/ヶ/g,'ケ');if(!k)return[];
+  const sc=c=>{const f=n(full(c)),m=n(c[2]);return m===k||f===k?0:m.startsWith(k)?1:f.startsWith(k)?2:f.includes(k)?3:9};return CT.map(c=>[sc(c),c]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0])};
+function cands(l){$('cand').replaceChildren(...l.map(c=>{const b=document.createElement('button');b.type='button';b.textContent=full(c);b.onclick=()=>showCity(c);return b}))}
+async function showCity(c){
+  $('msg').textContent='';cands([]);$('q').value=full(c);const[,p,n,b,k,m]=c;
+  $('card').innerHTML=`<h2>${esc(p+n)}</h2>`+(k?`<div class="score"><span class="chip" style="background:${CO[cls(m)]}"></span><b>${m.toFixed(2).replace('-','−')}</b><span>JPWIの中央値<br><span class="sub">郵便番号 ${k.toLocaleString()} 件</span></span></div>${hist(m,'中央値')}<p class="sub" style="margin-top:12px">郵便番号ごとの値を並べた中央の値です（人口による重みづけなし）。地図の区域を選ぶと、郵便番号ごとの内訳が出ます。</p>`:'<p class="note">この市区町村にはJPWIの値がありません。</p>');
+  await ready;for(const l of['sel','sel0'])map.setFilter(l,['==',['get','pc'],'']);for(const l of['cs','cs0'])map.setFilter(l,['==',['get','c'],c[0]]);
+  marker?.remove();marker=null;map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:Math.min(40,map.getContainer().clientHeight/10),maxZoom:14,duration:900});
+}
 async function show(pc,move=true){
   $('msg').textContent='';let d;
   try{d=await look(pc)}catch{$('msg').textContent='データを読み込めませんでした。通信状態を確認してください。';return}
   if(!d||d.k==='s'){$('msg').textContent=d?`〒${fmt(pc)} は大口事業所の個別番号のため、区域とJPWIがありません。`:`〒${fmt(pc)} は${S.pref?'試作版の収録範囲（宮城県）に':''}見つかりませんでした。`;return}
-  $('q').value=fmt(pc);card(pc,d);await ready;
+  cands([]);$('q').value=fmt(pc);card(pc,d);await ready;for(const l of['cs','cs0'])map.setFilter(l,['==',['get','c'],'']);
   for(const l of['sel','sel0'])map.setFilter(l,['==',['get','pc'],pc]);
   marker?.remove();marker=null;if(d.p)marker=new maplibregl.Marker({color:'#1457b8',scale:.7}).setLngLat(d.p).addTo(map);
   if(move){if(d.b){const b=[...d.b];map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:Math.min(90,map.getContainer().clientHeight/5),maxZoom:15,duration:900})}else map.flyTo({center:d.p,zoom:14,duration:900})}
 }
-$('f').onsubmit=e=>{e.preventDefault();const s=$('q').value.normalize('NFKC').replace(/\D/g,'');if(s.length!==7){$('msg').textContent='郵便番号を7桁の数字で入力してください。';return}show(s)};
+$('q').oninput=e=>{const t=e.target.value;$('msg').textContent='';cands(/\d/.test(t.normalize('NFKC'))?[]:find(t).slice(0,8).map(x=>x[1]))};
+$('f').onsubmit=e=>{e.preventDefault();const t=$('q').value.normalize('NFKC'),s=t.replace(/\D/g,'');
+  if(s){if(s.length!==7){$('msg').textContent='郵便番号は7桁の数字で入力してください。';return}return void show(s)}
+  const l=find(t),x=l.filter(v=>v[0]===0);if(x.length===1||l.length===1)return void showCity((x[0]||l[0])[1]);
+  cands(l.slice(0,8).map(v=>v[1]));$('msg').textContent=!t.trim()?'郵便番号か市区町村名を入力してください。':l.length?'候補から選んでください。':`「${t.trim()}」に当てはまる市区町村は見つかりませんでした。`};
 (async()=>{
-  S=await getJSON('stats','data/stats.json?v=2');if(S.pref)$('scope').textContent='・宮城県の試作版';
+  S=await getJSON('stats','data/stats.json?v=2');CT=await getJSON('cities','data/cities.json')||[];if(S.pref)$('scope').textContent='・宮城県の試作版';
   const proto=new pmtiles.Protocol();maplibregl.addProtocol('pmtiles',proto.tile);let url='pmtiles://'+new URL('data/jpwi.pmtiles',location.href).href;
-  if(E){for(const k of['jpwi','transit','plan']){const bin=Uint8Array.from(atob(E['t_'+k]),c=>c.charCodeAt(0)).buffer;proto.add(new pmtiles.PMTiles({getKey:()=>k,getBytes:async(o,l)=>({data:bin.slice(o,o+l)})}))}url='pmtiles://jpwi'}
+  if(E){for(const k of['jpwi','transit','plan','base']){const bin=Uint8Array.from(atob(E['t_'+k]),c=>c.charCodeAt(0)).buffer;proto.add(new pmtiles.PMTiles({getKey:()=>k,getBytes:async(o,l)=>({data:bin.slice(o,o+l)})}))}url='pmtiles://jpwi'}
   const turl=E?'pmtiles://transit':'pmtiles://'+new URL('data/transit.pmtiles',location.href).href;
   const purl=E?'pmtiles://plan':'pmtiles://'+new URL('data/plan.pmtiles',location.href).href;
+  const burl=E?'pmtiles://base':'pmtiles://'+new URL('data/base.pmtiles',location.href).href;
   const gsi='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>',G=(n,x='png')=>({type:'raster',tileSize:256,attribution:gsi,tiles:[`https://cyberjapandata.gsi.go.jp/xyz/${n}/{z}/{x}/{y}.${x}`]});
   map=new maplibregl.Map({container:'map',bounds:S.pref?[[S.bounds[0],S.bounds[1]],[S.bounds[2],S.bounds[3]]]:[[128.5,30.8],[146,45.6]],minZoom:4,maxZoom:17,dragRotate:false,pitchWithRotate:false,attributionControl:{compact:innerWidth<760,customAttribution:'JPWI（谷本・埴淵・中谷 2023）｜境界：jp-postal-polygons（推定）'},
-    style:{version:8,sources:{...Object.fromEntries(BG.filter(b=>b[0]).map(b=>[b[0],{...G(b[0],b[3]),minzoom:b[0]==='std'||b[0]==='seamlessphoto'?9:5,maxzoom:b[2]}])),hill:{...G('hillshademap'),minzoom:4,maxzoom:16},j:{type:'vector',url},t:{type:'vector',url:turl},p:{type:'vector',url:purl}},
+    localIdeographFontFamily:'"Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo,sans-serif',
+    style:{version:8,glyphs:new URL('lib/glyphs/',location.href).href+'{fontstack}/{range}.pbf',sources:{...Object.fromEntries(BG.filter(b=>b[0]).map(b=>[b[0],{...G(b[0],b[3]),minzoom:b[0]==='std'||b[0]==='seamlessphoto'?9:5,maxzoom:b[2]}])),hill:{...G('hillshademap'),minzoom:4,maxzoom:16},j:{type:'vector',url},t:{type:'vector',url:turl},p:{type:'vector',url:purl},b:{type:'vector',url:burl}},
     layers:[{id:'bg',type:'background',paint:{'background-color':'#eef1f1'}},...BG.filter(b=>b[0]).map((b,i)=>({id:b[0],type:'raster',source:b[0],minzoom:b[0]==='std'||b[0]==='seamlessphoto'?8:0,layout:{visibility:i?'none':'visible'}})),{id:'hill',type:'raster',source:'hill',paint:{'raster-opacity':.55}},
      {id:'area',type:'fill',source:'j','source-layer':'area',paint:{'fill-color':color,'fill-opacity':.7,'fill-antialias':false}},
      {id:'line',type:'line',source:'j','source-layer':'area',minzoom:10,paint:{'line-color':'#445','line-width':['interpolate',['linear'],['zoom'],10,.2,14,.9],'line-opacity':.55}},
      ...PL.map(([t,,c])=>({id:'pf'+t,type:'fill',source:'p','source-layer':'plan',filter:['==',['get','t'],t],layout:{visibility:'none'},paint:{'fill-color':c,'fill-opacity':t?.1:.06,'fill-antialias':false}})),
      ...PL.map(([t,,c,w,d])=>({id:'pl'+t,type:'line',source:'p','source-layer':'plan',filter:['==',['get','t'],t],layout:{visibility:'none'},paint:{'line-color':c,'line-width':['interpolate',['linear'],['zoom'],7,w*.5,13,w],...(d?{'line-dasharray':d}:{})}})),
      {id:'pt',type:'symbol',source:'j','source-layer':'point',minzoom:8,layout:{'icon-image':['case',['has','v'],['step',['get','v'],'sq0',...BR.flatMap((b,i)=>[b,'sq'+(i+1)])],'sq7'],'icon-size':['interpolate',['linear'],['zoom'],8,.2,13,.5],'icon-allow-overlap':true,'icon-ignore-placement':true}},
-     {id:'rail0',type:'line',source:'t','source-layer':'rail',paint:{'line-color':'#fff','line-width':['interpolate',['linear'],['zoom'],6,1,12,4.5]}},
-     {id:'rail',type:'line',source:'t','source-layer':'rail',paint:{'line-color':'#2b2b38','line-width':['interpolate',['linear'],['zoom'],6,['case',['==',['get','s'],1],1.4,.5],12,['case',['==',['get','s'],1],3.2,2]]}},
+     ...[3,2,1].flatMap(k=>[['rc','#555',1.6],['rf',k===1?'#ffd93b':'#fff',0]].map(([id,c,e])=>({id:id+k,type:'line',source:'b','source-layer':'road',minzoom:[0,5,7,10][k],filter:['==',['get','k'],k],layout:{visibility:'none','line-join':'round'},paint:{'line-color':c,'line-width':['interpolate',['linear'],['zoom'],6,[0,1,.7,.5][k]+e*.5,11,[0,2.6,2,1][k]+e,15,[0,6,5,3.4][k]+e*1.3]}}))),
+     {id:'bd0',type:'line',source:'b','source-layer':'border',filter:['<',['get','k'],3],layout:{visibility:'none'},paint:{'line-color':'#fff','line-opacity':.75,'line-width':['interpolate',['linear'],['zoom'],6,1.2,12,5]}},
+     ...[[1,3.4,[6,1.2,1,1.2]],[2,2.2,[7,1.5,1.2,1.5]],[3,1.4,[3,2]]].map(([k,w,d])=>({id:'bd'+k,type:'line',source:'b','source-layer':'border',filter:['==',['get','k'],k],minzoom:k===3?9:0,layout:{visibility:'none'},paint:{'line-color':'#3a1d6e','line-dasharray':d,'line-width':['interpolate',['linear'],['zoom'],6,w*.35,12,w]}})),
+     {id:'rail0',type:'line',source:'t','source-layer':'rail',layout:{visibility:'none'},paint:{'line-color':'#fff','line-width':['interpolate',['linear'],['zoom'],6,1,12,4.5]}},
+     {id:'rail',type:'line',source:'t','source-layer':'rail',layout:{visibility:'none'},paint:{'line-color':'#2b2b38','line-width':['interpolate',['linear'],['zoom'],6,['case',['==',['get','s'],1],1.4,.5],12,['case',['==',['get','s'],1],3.2,2]]}},
      {id:'bus',type:'circle',source:'t','source-layer':'bus',minzoom:12,layout:{visibility:'none'},paint:{'circle-color':'#6a4ce2','circle-stroke-color':'#fff','circle-stroke-width':1,'circle-radius':['interpolate',['linear'],['zoom'],12,2,15,5]}},
-     {id:'station',type:'circle',source:'t','source-layer':'station',minzoom:10,paint:{'circle-color':'#fff','circle-stroke-color':'#2b2b38','circle-stroke-width':2,'circle-radius':['interpolate',['linear'],['zoom'],10,2,14,5.5]}},
+     {id:'station',type:'circle',source:'t','source-layer':'station',minzoom:10,layout:{visibility:'none'},paint:{'circle-color':'#fff','circle-stroke-color':'#2b2b38','circle-stroke-width':2,'circle-radius':['interpolate',['linear'],['zoom'],10,2,14,5.5]}},
+     ...[[0,7.5,24],[1,9.5,24],[2,6.5,9.5]].map(([l,a,z])=>({id:'nm'+l,type:'symbol',source:'b','source-layer':'cityname',minzoom:a,maxzoom:z,filter:['==',['get','l'],l],layout:{visibility:'none','text-field':['get','n'],'text-font':['local'],'text-size':l===2?15:13,'text-padding':4},paint:{'text-color':'#2a1452','text-halo-color':'#fff','text-halo-width':1.8}})),
+     ...[['cs0','#fff',6],['cs','#1457b8',3]].map(([id,c,w])=>({id,type:'line',source:'b','source-layer':'city',filter:['==',['get','c'],''],paint:{'line-color':c,'line-width':w}})),
      {id:'sel0',type:'line',source:'j','source-layer':'area',filter:['==',['get','pc'],''],paint:{'line-color':'#fff','line-width':6}},
      {id:'sel',type:'line',source:'j','source-layer':'area',filter:['==',['get','pc'],''],paint:{'line-color':'#1457b8','line-width':3}}]}});
   window.jpwiMap=map;map.touchZoomRotate.disableRotation();map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');map.addControl(new maplibregl.ScaleControl(),'bottom-right');
@@ -127,7 +149,7 @@ $('f').onsubmit=e=>{e.preventDefault();const s=$('q').value.normalize('NFKC').re
   $('bg').onchange=e=>{const v=e.target.value,lo=v==='std'||v==='seamlessphoto';for(const[b]of BG)if(b)map.setLayoutProperty(b,'visibility',b===v||(lo&&b==='pale')?'visible':'none');map.setLayerZoomRange('pale',0,lo?8:24);bh();map.setPaintProperty('hill','raster-opacity',e.target.value==='seamlessphoto'?.35:.55)};
   $('hs').onchange=e=>map.setLayoutProperty('hill','visibility',e.target.checked?'visible':'none');
   const vis=(ls,on)=>ls.forEach(l=>map.setLayoutProperty(l,'visibility',on?'visible':'none')),bz=()=>{$('bz').hidden=!$('bs').checked||map.getZoom()>=12};
-  $('rl').onchange=e=>vis(['rail0','rail','station'],e.target.checked);$('bs').onchange=e=>{vis(['bus'],e.target.checked);$('lb').hidden=!e.target.checked;bz()};map.on('zoom',bz);map.on('zoom',bh);
+  $('rl').onchange=e=>vis(['rail0','rail','station'],e.target.checked);$('bd').onchange=e=>vis(['bd0','bd1','bd2','bd3','nm0','nm1','nm2'],e.target.checked);$('rd').onchange=e=>vis([1,2,3].flatMap(k=>['rc'+k,'rf'+k]),e.target.checked);$('bs').onchange=e=>{vis(['bus'],e.target.checked);$('lb').hidden=!e.target.checked;bz()};map.on('zoom',bz);map.on('zoom',bh);
   for(const[t]of PL)$('pl'+t).onchange=e=>vis(['pl'+t,'pf'+t],e.target.checked);
   $('op').oninput=e=>map.setPaintProperty('area','fill-opacity',e.target.value/100);
   show('9800811',false);

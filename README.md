@@ -12,6 +12,7 @@
 | 郵便番号の境界 | [jp-postal-polygons](https://postal-data.kuretan-lab.com/) v2026.12.3（Kuretan、非公式・推定データ）を簡略化 | CC BY 4.0 |
 | 鉄道・駅（2024年）、バス停（2022年） | 国土交通省 [国土数値情報](https://nlftp.mlit.go.jp/ksj/) を加工 | CC BY 4.0 |
 | 立地適正化計画（2024年度） | 国土交通省 [国土数値情報（都市計画決定情報）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A55-2024.html) を加工。491市町村を収録 | CC BY 4.0 |
+| 市区町村の境界（2026年1月）、主要道路（2024年） | 国土交通省 [国土数値情報（行政区域、道路）](https://nlftp.mlit.go.jp/ksj/) を加工 | CC BY 4.0 |
 | 背景地図 | 国土地理院 [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html) | 閲覧時に読み込み（出典明示） |
 
 `data/` はJPWIの値を含むため、非商用の目的に限り利用できます。`lib/` には MapLibre GL JS（BSD-3-Clause、`lib/maplibre-gl.LICENSE.txt`）と [PMTiles](https://github.com/protomaps/PMTiles)（BSD-3-Clause）を同梱しています。
@@ -22,4 +23,4 @@
 
 ## データの作り直し
 
-`src/build_data.py`、`src/build_transit.py`、`src/fetch_plan.py`、`src/build_plan.py` の順に実行します。必要なPythonパッケージは pandas、pyarrow、shapely、tippecanoe です。入力の置き方は各ファイルの冒頭を参照してください。
+`src/build_data.py`、`src/build_transit.py`、`src/fetch_plan.py`、`src/build_plan.py`、`src/fetch_admin_road.py`、`src/build_admin.py` の順に実行します。必要なPythonパッケージは pandas、pyarrow、shapely、tippecanoe です。入力の置き方は各ファイルの冒頭を参照してください。
