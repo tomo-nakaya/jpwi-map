@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>JPWIマップ</title><link rel="icon" href="data:,">
 <!--LIB-->
 <link rel="stylesheet" href="lib/maplibre-gl.css"><script src="lib/maplibre-gl.js"></script><script src="lib/pmtiles.js"></script>
@@ -35,7 +35,9 @@ details{border-top:1px solid var(--line);padding:10px 0;font-size:13px}summary{c
 #leg{bottom:32px;left:10px}#leg div:not([hidden]){display:flex;gap:8px;align-items:center;line-height:1.55}#leg i{width:20px;height:14px;border:1px solid #0002}
 #leg .pt{width:11px;height:11px;margin:0 4px;border:1px solid #8a9294}
 .maplibregl-popup-content{font:13px/1.5 inherit;padding:6px 10px;pointer-events:none}
-@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:52dvh 1fr}#map{order:0}#side{order:1;border:0;border-top:1px solid var(--line);padding:12px 16px}#leg{bottom:10px;padding:6px 8px;font-size:11px}#leg div{line-height:1.35}#ctl{padding:8px 12px;z-index:3}.ptxt{display:none}}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:52dvh 1fr}#map{order:0}#side{order:1;border:0;border-top:1px solid var(--line);padding:12px 16px}#leg{bottom:10px;padding:6px 8px;font-size:11px}#leg div{line-height:1.35}#ctl{padding:8px 12px;z-index:3}.ptxt{display:none}
+/* While searching on a phone the map gives its space to the candidates, which the keyboard would otherwise cover */
+body.typing{grid-template-rows:0 1fr}.typing #map{overflow:hidden;visibility:hidden}.typing #side{padding-bottom:45dvh}.typing #side>h1,.typing #side>h1~p:not(#msg){display:none}#cand button{min-height:44px}}
 </style></head><body>
 <aside id="side">
 <h1>JPWIマップ</h1><p>歩いて暮らせる度合いを郵便番号でみる<span id="scope"></span></p><p class="sub" style="font-size:12px">JPWI：全国郵便番号界ウォーカビリティ指標（2020年版）</p>
@@ -109,7 +111,10 @@ function card(pc,d,town){
 }
 const full=c=>c[1]+c[2],find=t=>{const k=t.normalize('NFKC').replace(/[\s　]/g,'').replace(/ヶ/g,'ケ'),n=s=>s.replace(/ヶ/g,'ケ');if(!k)return[];
   const sc=c=>{const f=n(full(c)),m=n(c[2]);return m===k||f===k?0:m.startsWith(k)?1:f.startsWith(k)?2:f.includes(k)?3:9};return CT.map(c=>[sc(c),c]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0])};
-function cands(l){$('cand').replaceChildren(...l.map(([s,go])=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=go;return b}))}
+const narrow=()=>innerWidth<=760,typing=on=>{document.body.classList.toggle('typing',on&&narrow());map?.resize()};
+function cands(l){
+  if(l.length&&document.body.classList.contains('typing'))l=[...l,['地図に戻る',()=>{cands([]);$('msg').textContent='';typing(false)}]];
+  $('cand').replaceChildren(...l.map(([s,go])=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=go;return b}))}
 // Place names (0.9 MB compressed) are fetched only when a name is first typed. TW rows: [prefecture + municipality, name, postcode, normalised municipality, normalised name without brackets]
 let TW,twp;
 const nm=s=>s.normalize('NFKC').replace(/\s/g,'').replace(/ヶ/g,'ケ'),towns=()=>twp??=getJSON('towns','data/towns.json').then(d=>{TW=(d||[]).flatMap(([p,m,s])=>{const f=PF[p-1]+m,k=nm(f);return s.split('|').map(x=>{const t=x.slice(7);return[f,t,x.slice(0,7),k,nm(t.replace(/（.*/,''))]})})}).catch(e=>{twp=null;throw e});
@@ -129,28 +134,33 @@ function suggest(t){
 }
 const isPc=t=>/\d/.test(t)&&!/[^\d\s〒\-‐-―−ー]/.test(t);
 async function showCity(c){
-  $('msg').textContent='';cands([]);$('q').value=full(c);const[,p,n,b,k,m]=c;
+  $('msg').textContent='';cands([]);$('q').value=full(c);const settled=done();const[,p,n,b,k,m]=c;
   $('card').innerHTML=`<h2>${esc(p+n)}</h2>`+(k?`<div class="score"><span class="chip" style="background:${CO[cls(m)]}"></span><b>${m.toFixed(2).replace('-','−')}</b><span>JPWIの中央値<br><span class="sub">郵便番号 ${k.toLocaleString()} 件</span></span></div>${hist(m,'中央値')}<p class="sub" style="margin-top:12px">郵便番号ごとの値を並べた中央の値です（人口による重みづけなし）。地図の区域を選ぶと、郵便番号ごとの内訳が出ます。</p>${walk(m,true)}`:'<p class="note">この市区町村にはJPWIの値がありません。</p>');
-  await ready;for(const l of['sel','sel0'])map.setFilter(l,['==',['get','pc'],'']);for(const l of['cs','cs0'])map.setFilter(l,['==',['get','c'],c[0]]);
+  await ready;await settled;for(const l of['sel','sel0'])map.setFilter(l,['==',['get','pc'],'']);for(const l of['cs','cs0'])map.setFilter(l,['==',['get','c'],c[0]]);
   marker?.remove();marker=null;map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:Math.min(40,map.getContainer().clientHeight/10),maxZoom:14,duration:900});
 }
 async function show(pc,move=true,fill=true,town=''){
-  $('msg').textContent='';let d;
+  $('msg').textContent='';let d,settled;
   try{d=await look(pc)}catch{$('msg').textContent='データを読み込めませんでした。通信状態を確認してください。';return}
   if(!d||d.k==='s'){$('msg').textContent=d?`〒${fmt(pc)} は大口事業所の個別番号のため、区域とJPWIがありません。`:`〒${fmt(pc)} は${S.pref?'試作版の収録範囲（宮城県）に':''}見つかりませんでした。`;return}
-  if(fill){cands([]);$('q').value=fmt(pc)}card(pc,d,town);await ready;for(const l of['cs','cs0'])map.setFilter(l,['==',['get','c'],'']);
+  if(fill){cands([]);$('q').value=fmt(pc);settled=done()}card(pc,d,town);await ready;await settled;for(const l of['cs','cs0'])map.setFilter(l,['==',['get','c'],'']);
   for(const l of['sel','sel0'])map.setFilter(l,['==',['get','pc'],pc]);
   marker?.remove();marker=null;if(d.p)marker=new maplibregl.Marker({color:'#1457b8',scale:.7}).setLngLat(d.p).addTo(map);
   if(move){if(d.b){const b=[...d.b];map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:Math.min(90,map.getContainer().clientHeight/5),maxZoom:15,duration:900})}else map.flyTo({center:d.p,zoom:14,duration:900})}
 }
 const LIM=10;
+// The map stops a flight when its size changes, so let the layout settle before moving it
+const done=async()=>{const w=document.body.classList.contains('typing');if(narrow())$('q').blur();typing(false);if(w)await new Promise(r=>setTimeout(r,250))};
+$('q').onfocus=()=>{typing(true);if(narrow())$('side').scrollTop=0};
+// Wait for the tap that took the focus: moving the page earlier would make it miss its button
+$('q').onblur=()=>setTimeout(()=>{if(!$('cand').children.length&&!$('f').contains(document.activeElement))typing(false)},400);
 $('q').oninput=async()=>{const q=()=>$('q').value,t=q();$('msg').textContent='';if(!t.trim()||isPc(t.normalize('NFKC')))return cands([]);cands(suggest(t).a.slice(0,LIM));if(!TW){await towns().catch(()=>{});if(q()===t)cands(suggest(t).a.slice(0,LIM))}};
 $('f').onsubmit=async e=>{e.preventDefault();const v=$('q').value,t=v.normalize('NFKC'),s=t.replace(/\D/g,'');
   if(s.length===7)return void show(s);if(isPc(t)){$('msg').textContent='郵便番号は7桁の数字で入力してください。';return}
   if(!t.trim()){cands([]);$('msg').textContent='郵便番号、市区町村名、町名のいずれかを入力してください。';return}
   if(!TW){$('msg').textContent='町名の一覧を読み込んでいます。';let ng;await towns().catch(()=>{ng=1});if($('q').value!==v)return;$('msg').textContent=ng?'町名の一覧を読み込めませんでした。市区町村名だけで検索します。':''}
   const{a,one}=suggest(t);if(one)return void one[1]();
-  cands(a.slice(0,LIM));$('msg').textContent=a.length>LIM?`候補は${a.length.toLocaleString()}件あります。「仙台市 片平」のように市区町村名を付けると絞り込めます。`:a.length?'候補から選んでください。':`「${t.trim()}」に当てはまる市区町村や町名は見つかりませんでした。`};
+  if(narrow())$('q').blur();cands(a.slice(0,LIM));$('msg').textContent=a.length>LIM?`候補は${a.length.toLocaleString()}件あります。「仙台市 片平」のように市区町村名を付けると絞り込めます。`:a.length?'候補から選んでください。':`「${t.trim()}」に当てはまる市区町村や町名は見つかりませんでした。`};
 (async()=>{
   S=await getJSON('stats','data/stats.json?v=2');CT=await getJSON('cities','data/cities.json')||[];if(S.pref)$('scope').textContent='・宮城県の試作版';
   const proto=new pmtiles.Protocol();maplibregl.addProtocol('pmtiles',proto.tile);let url='pmtiles://'+new URL('data/jpwi.pmtiles',location.href).href;
