@@ -36,7 +36,7 @@ details{border-top:1px solid var(--line);padding:10px 0;font-size:13px}summary{c
 </style></head><body>
 <aside id="side">
 <h1>JPWIマップ</h1><p class="sub">郵便番号界ウォーカビリティ指標（2020年版）<span id="scope"></span></p>
-<label class="ql" for="q">郵便番号または市区町村名で検索</label><form id="f"><input id="q" autocomplete="off" placeholder="例：980-0811、仙台市"><button>検索</button></form><div id="cand"></div>
+<label class="ql" for="q">郵便番号または市区町村名で検索</label><form id="f"><input id="q" autocomplete="off" placeholder="例：980-0812、仙台市"><button>検索</button></form><div id="cand"></div>
 <p id="msg" role="status"></p><section id="card" aria-live="polite"></section>
 <details><summary>指標の読み方</summary><p>JPWIは、代表点から道路網で1,000m以内の人口密度・交差点密度・施設種類数を、それぞれ平方根変換して標準化し、平均した値です。0が全国の郵便番号の平均で、大きいほど徒歩で生活しやすい環境を示します。</p><p>代表点は、原則として区域内で人口が最大の250mメッシュの中心です。</p></details>
 <details><summary>データと注意事項</summary>
@@ -152,7 +152,7 @@ $('f').onsubmit=e=>{e.preventDefault();const t=$('q').value.normalize('NFKC'),s=
   $('rl').onchange=e=>vis(['rail0','rail','station'],e.target.checked);$('bd').onchange=e=>vis(['bd0','bd1','bd2','bd3','nm0','nm1','nm2'],e.target.checked);$('rd').onchange=e=>vis([1,2,3].flatMap(k=>['rc'+k,'rf'+k]),e.target.checked);$('bs').onchange=e=>{vis(['bus'],e.target.checked);$('lb').hidden=!e.target.checked;bz()};map.on('zoom',bz);map.on('zoom',bh);
   for(const[t]of PL)$('pl'+t).onchange=e=>vis(['pl'+t,'pf'+t],e.target.checked);
   $('op').oninput=e=>map.setPaintProperty('area','fill-opacity',e.target.value/100);
-  show('9800811',false,false);
+  show('9800812',false,false);
 })().catch(e=>{$('msg').textContent='地図を読み込めませんでした。';console.error(e)});
 }
 </script></body></html>
