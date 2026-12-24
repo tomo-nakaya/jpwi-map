@@ -25,3 +25,9 @@
 ## データの作り直し
 
 `src/build_data.py`、`src/build_towns.py`、`src/build_transit.py`、`src/fetch_plan.py`、`src/build_plan.py`、`src/fetch_admin_road.py`、`src/build_admin.py` の順に実行します。必要なPythonパッケージは pandas、pyarrow、shapely、tippecanoe です。入力の置き方は各ファイルの冒頭を参照してください。
+
+## 英語版 / English version
+
+英語版は `en/index.html` です。`index.html` を直したら `python3 src/build_en.py` を実行して作り直します（英訳の対応表は `src/build_en.py` にあり、訳のない日本語が残ると止まります）。地名のローマ字（`data/en/`）は、日本郵便の郵便番号データの読みから `src/build_romaji.py` で自動的に作ったもので、公式な表記と異なる場合があります。
+
+The English page shows the Japan Postcode-level Walkability Index (JPWI) at https://tomo-nakaya.github.io/jpwi-map/en/ .
