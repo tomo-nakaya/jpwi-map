@@ -11,7 +11,7 @@ import pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 URL = 'https://tomo-nakaya.github.io/jpwi-map/'
 JA_DESC = '全国の郵便番号ごとに、ウォーカビリティ（walkability、歩いて暮らせる度合い）を地図で見られます。郵便番号・市区町村名・町名で検索すると、JPWIの値と全国順位、人口密度、交差点密度、施設種類数、期待される歩行時間を確認できます。'
-DESC = 'Map of walkability in Japan by postcode: how easily daily life can be done on foot. Search by postcode, municipality or town name to see the Japan Postcode-level Walkability Index (JPWI), its national rank, population density, intersection density, facility variety and expected walking time.'
+DESC = 'Map of walkability in Japan by postcode: how easily daily life can be done on foot. Search by postcode, municipality or town name to see the Japan Postcode-level Walkability Index (JPWI), its national rank, population density, intersection density, number of facility types and expected walking time.'
 
 T = [
  # ---- head
@@ -24,7 +24,7 @@ T = [
  ('og:site_name" content="JPWIマップ"', 'og:site_name" content="JPWI Map"'),
  (f'"name": "JPWIマップ", "alternateName": ["JPWI Map", "Japan Postcode-level Walkability Index (JPWI) Map"], "url": "{URL}"', f'"name": "JPWI Map", "alternateName": ["Japan Postcode-level Walkability Index (JPWI) Map"], "url": "{URL}en/"'),
  ('"inLanguage": "ja"', '"inLanguage": "en"'),
- ('"name": "中谷友樹"', '"name": "Tomoki Nakaya"'),
+ ('"name": "中谷友樹", "alternateName": "Tomoki Nakaya"', '"name": "Tomoki Nakaya", "alternateName": "中谷友樹"'),
  ('"name": "東北大学大学院環境科学研究科"', '"name": "Graduate School of Environmental Studies, Tohoku University"'),
  # ---- title and search
  ('id="lang" href="en/" hreflang="en" lang="en">English<', 'id="lang" href="../" hreflang="ja" lang="ja">日本語<'),
@@ -37,7 +37,7 @@ T = [
  ('<summary>指標の読み方</summary><p>ここでいうウォーカビリティ（walkability）は、日常の用事を歩いて済ませやすい環境かどうかを表します。歩道の広さや坂道など、道の歩きやすさは含みません。</p>',
   '<summary>How to read the index</summary><p>Walkability here means whether daily errands can easily be done on foot. It does not include how pleasant or easy the streets themselves are to walk, such as pavement width or slopes.</p>'),
  ('<p>JPWI（全国郵便番号界ウォーカビリティ指標）は、代表点から道路網で1,000m以内の人口密度・交差点密度・施設種類数を、それぞれ平方根変換して標準化し、平均した値です。0が全国の郵便番号の平均で、大きいほど徒歩で生活しやすい環境を示します。</p>',
-  '<p>The Japan Postcode-level Walkability Index (JPWI) is the mean of three standardised, square-root-transformed measures taken within 1,000 m along the road network from a representative point: population density, intersection density and facility variety. Zero is the mean of all postcodes in Japan; higher values mean that daily life is easier on foot.</p>'),
+  '<p>The Japan Postcode-level Walkability Index (JPWI) is the mean of three standardised, square-root-transformed measures taken within 1,000 m along the road network from a representative point: population density, intersection density and number of facility types. Zero is the mean of all postcodes in Japan; higher values mean that daily life is easier on foot.</p>'),
  ('<p>代表点は、原則として区域内で人口が最大の250mメッシュの中心です。</p>', '<p>The representative point is, in principle, the centre of the most populated 250 m grid cell in the postcode area.</p>'),
  # ---- data and notes
  ('<summary>データと注意事項</summary>', '<summary>Data and notes</summary>'),
@@ -73,7 +73,7 @@ T = [
  # ---- card
  ("['人口密度',1,'popdensity',v=>v.toLocaleString()+' 人/km²']", "['Population density',1,'popdensity',v=>v.toLocaleString()+'\u00a0people/km²']"),
  ("['交差点密度',2,'intdensity',v=>v.toFixed(1)+' 箇所/km²']", "['Intersection density',2,'intdensity',v=>v.toFixed(1)+'\u00a0/km²']"),
- ("['施設種類数',3,'dvariety',v=>v+' 種類']", "['Facility variety',3,'dvariety',v=>v+'\u00a0types']"),
+ ("['施設種類数',3,'dvariety',v=>v+' 種類']", "['Number of facility types',3,'dvariety',v=>v+'\u00a0types']"),
  ("lab='この地域'", "lab='This area'"), ('aria-label="全国のJPWIの分布。${lab}は${t}"', 'aria-label="Distribution of JPWI in Japan. ${lab}: ${t}"'),
  ('${a.toFixed(1)} 〜 ${(a+w).toFixed(1)}：${c.toLocaleString()} 件', '${a.toFixed(1)} to ${(a+w).toFixed(1)}: ${c.toLocaleString()} postcodes'),
  ('全国の郵便番号の分布（横軸：JPWI、縦軸：件数）', 'All postcodes in Japan (horizontal: JPWI, vertical: number of postcodes)'),
@@ -129,7 +129,7 @@ T = [
  ('--hf:JPWIHead,"Hiragino Sans"', '--hf:JPWIHead,"Helvetica Neue",Arial,"Hiragino Sans"'), ('font:15px/1.6 "Hiragino Sans"', 'font:15px/1.55 "Helvetica Neue",Arial,"Hiragino Sans"'),
 ]
 # Japanese that stays: the language link, the prefecture list and the rules for Japanese input
-KEEP = [r'lang="ja">日本語<', r"const PF='[^']*'", r"const find=.*", r"const nm=.*", r"const c=k\.replace\(.*", r"const isPc=.*", r"const X=.*", r"where:d=>.*", r"const jp=.*", r"T=l=>l\.map\(\(\[,x\]\).*", r"〒"]
+KEEP = [r'"alternateName": "中谷友樹"', r'lang="ja">日本語<', r"const PF='[^']*'", r"const find=.*", r"const nm=.*", r"const c=k\.replace\(.*", r"const isPc=.*", r"const X=.*", r"where:d=>.*", r"const jp=.*", r"T=l=>l\.map\(\(\[,x\]\).*", r"〒"]
 
 
 def main():
