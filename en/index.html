@@ -166,7 +166,7 @@ function suggestEn(t){
   const v=[];for(const g of TE||[]){const q=cut.filter(([,o])=>o.every(k=>hits(g.P,k)<9));if(!q.length)continue;
     for(const x of g.t){let s=9;for(const[k]of q){const n=x[2];s=Math.min(s,n===k||x[3]===k?0:n.startsWith(k)?1:k.length>3&&n.includes(k)?2:9)}if(s<9)v.push([s,g,x])}}
   v.sort((a,b)=>a[0]-b[0]);
-  const C=l=>l.map(([,x])=>[muni(x),()=>showCity(x)]),T=l=>l.map(([,g,x])=>[`${x[1]}, ${g.m}, ${PE[g.p-1]} (〒${fmt(x[0]).replace('-','\u2011')})`,()=>show(x[0],true,true,x[1])]);
+  const C=l=>l.map(([,x])=>[muni(x),()=>showCity(x)]),T=l=>l.map(([,g,x])=>[`${x[1]}, ${g.m}, ${PE[g.p-1]} (〒\u2060${fmt(x[0]).replace('-','\u2011')})`,()=>show(x[0],true,true,x[1])]);
   const a=[...C(c.filter(x=>x[0]<3)),...T(v.filter(x=>!x[0])),...C(c.filter(x=>x[0]>2)),...T(v.filter(x=>x[0]))],e=c.filter(x=>!x[0]),z=v.filter(x=>!x[0]);
   return{a,one:e.length===1?C(e)[0]:!c.length&&z.length===1?T(z)[0]:c.length===1&&!z.length?C(c)[0]:a.length===1?a[0]:null};
 }
